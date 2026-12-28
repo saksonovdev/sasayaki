@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sasayaki (отладка)</string>
+    <string name="tile_label">Плавающая кнопка диктовки (отладка)</string>
+    <string name="voice_input_label">Голосовой ввод Sasayaki (отладка)</string>
+</resources>
