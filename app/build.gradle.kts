@@ -13,7 +13,7 @@ android {
     buildToolsVersion = "37.0.0"
 
     defaultConfig {
-        applicationId = "com.sasayaki"
+        applicationId = "com.github.saksonovdev.sasayaki"
         minSdk = 28
         targetSdk = 36
 

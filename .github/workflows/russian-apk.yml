@@ -27,11 +27,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@748248ddd2a24f49513d8f472f81c3a07d4d50e1 # v4.4.4
 
       - name: Build side-by-side APK
-        run: ./gradlew assembleDebug
+        run: ./gradlew assembleRelease
       - uses: actions/upload-artifact@v4
         with:
-          name: Sasayaki-RU-debug
-          path: app/build/outputs/apk/debug/*.apk
+          name: Sasayaki-RU-unsigned
+          path: app/build/outputs/apk/release/app-release-unsigned.apk
           if-no-files-found: error
       - name: Tests and lint
         run: ./gradlew testDebugUnitTest lintDebug
