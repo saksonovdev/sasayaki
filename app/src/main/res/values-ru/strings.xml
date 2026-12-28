@@ -619,9 +619,22 @@
     <string name="stat_ms">%1$d мин %2$d с</string>
     <string name="stat_s">%1$d с</string>
     <plurals name="stat_word_label">
-        <item quantity="one">слово</item>
+        <!-- The number is rendered separately in the same stat tile. -->
+        <item xmlns:tools="http://schemas.android.com/tools" tools:ignore="ImpliedQuantity" quantity="one">слово</item>
         <item quantity="few">слова</item>
         <item quantity="many">слов</item>
         <item quantity="other">слов</item>
     </plurals>
+    <string name="bubble_label_home">Плавающая кнопка</string>
+    <string name="local_check">Проверка сервера…</string>
+    <string name="local_ok">Сервер доступен</string>
+    <string name="local_down">Сервер недоступен</string>
+    <string name="local_loading">Загрузка модели…</string>
+    <string name="asr_model_label">Модель API: %1$s</string>
+    <string name="asr_lang_label">Язык: %1$s</string>
+    <string name="asr_auto">Авто</string>
+    <string name="asr_latency">Задержка</string>
+    <string name="asr_seconds">%1$.2f с</string>
+    <string name="asr_missing">Не выбрана модель распознавания</string>
+    <string name="asr_provider_label">Провайдер: %1$s</string>
 </resources>

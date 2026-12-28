@@ -78,7 +78,7 @@ import com.sasayaki.ui.common.SetupItem
 import com.sasayaki.ui.common.copyText
 import com.sasayaki.ui.common.displaySourceApp
 import com.sasayaki.ui.common.formatCompactNumber
-import com.sasayaki.ui.common.minutesSaved
+import com.sasayaki.domain.transcription.lastAsrTiming
 import com.sasayaki.ui.common.rememberPermissionItems
 import com.sasayaki.ui.common.rememberRestrictedSettingsLikely
 import com.sasayaki.ui.common.rememberVoiceInputEnabled
@@ -164,7 +164,7 @@ fun HomeScreen(
     val ready = state.loaded && setupSteps.none { it.required && !it.done }
     val keyboardOnly = voiceInputEnabled && !state.serviceRunning
     // Someone using only the keyboard mic key is not nagged about permissions the bubble needs.
-    val pendingSteps = setupSteps.filterNot { it.done || (keyboardOnly && it.key in BUBBLE_KEYS) }
+    val pendingSteps = setupSteps.filter { it.required && !it.done }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -188,6 +188,7 @@ fun HomeScreen(
             }
             item(key = "hero") {
                 StatusHero(
+                    speech = state.speech,
                     loaded = state.loaded,
                     ready = ready,
                     running = state.serviceRunning,
@@ -209,7 +210,7 @@ fun HomeScreen(
             }
             if (state.lifetime.count > 0 || state.today.count > 0) {
                 item(key = "today") {
-                    TodaySection(today = state.today, lifetime = state.lifetime)
+                    TodaySection(today = state.today, lifetime = state.lifetime, speech = state.speech)
                 }
             }
             item(key = "recent") {
@@ -275,6 +276,7 @@ private enum class HeroMode { LOADING, SETUP, OFF, KEYBOARD, ON }
 
 @Composable
 private fun StatusHero(
+    speech: SpeechInfo?,
     loaded: Boolean,
     ready: Boolean,
     running: Boolean,
@@ -324,15 +326,21 @@ private fun StatusHero(
             label = "hero"
         ) { heroMode ->
             Column(
-                modifier = Modifier.padding(Spacing.xl),
-                verticalArrangement = Arrangement.spacedBy(Spacing.m)
+                modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.m),
+                verticalArrangement = Arrangement.spacedBy(Spacing.s)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    BubbleOrb(active = heroMode == HeroMode.ON)
+                    if (heroMode == HeroMode.SETUP || heroMode == HeroMode.LOADING) {
+                        BubbleOrb(active = false)
+                    } else Text(
+                        stringResource(R.string.bubble_label_home),
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.weight(1f)
+                    )
                     if (heroMode == HeroMode.ON || heroMode == HeroMode.OFF || heroMode == HeroMode.KEYBOARD) {
                         BubbleSwitch(checked = heroMode == HeroMode.ON)
                     }
@@ -340,11 +348,7 @@ private fun StatusHero(
                 when (heroMode) {
                     HeroMode.LOADING -> HeroText(R.string.home_wordmark, R.string.home_hero_loading_body)
 
-                    HeroMode.ON -> HeroText(R.string.home_hero_on_title, R.string.home_hero_on_body)
-
-                    HeroMode.OFF -> HeroText(R.string.home_hero_off_title, R.string.home_hero_off_body)
-
-                    HeroMode.KEYBOARD -> HeroText(R.string.home_hero_keyboard_title, R.string.home_hero_keyboard_body)
+                    HeroMode.ON, HeroMode.KEYBOARD, HeroMode.OFF -> SpeechPanel(speech)
 
                     HeroMode.SETUP -> {
                         val required = setupSteps.filter(SetupItem::required)
@@ -422,7 +426,9 @@ private fun BubbleOrb(active: Boolean) {
 }
 
 @Composable
-private fun TodaySection(today: DictationStats, lifetime: DictationStats) {
+private fun TodaySection(today: DictationStats, lifetime: DictationStats, speech: SpeechInfo?) {
+    val timing by lastAsrTiming.collectAsStateWithLifecycle()
+    val latency = timing?.takeIf { it.providerId == speech?.id && it.model == speech?.model }
     Column {
         SectionLabel(stringResource(R.string.home_today))
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
@@ -432,10 +438,8 @@ private fun TodaySection(today: DictationStats, lifetime: DictationStats) {
                 modifier = Modifier.weight(1f)
             )
             StatTile(
-                value = minutesSaved(today.wordCount, today.durationMs).let { minutes ->
-                    pluralStringResource(R.plurals.home_stat_minutes_saved, minutes, minutes)
-                },
-                label = stringResource(R.string.home_stat_saved_label),
+                value = latency?.let { stringResource(R.string.asr_seconds, it.ms / 1000.0) } ?: "—",
+                label = stringResource(R.string.asr_latency),
                 modifier = Modifier.weight(1f)
             )
             StatTile(

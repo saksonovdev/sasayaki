@@ -13,6 +13,8 @@ import com.sasayaki.data.repository.ProfileRepository
 import com.sasayaki.data.repository.ProviderRepository
 import com.sasayaki.domain.model.Profile
 import com.sasayaki.domain.provider.Purpose
+import com.sasayaki.domain.provider.Resolution
+import com.sasayaki.domain.provider.resolveEndpoint
 import com.sasayaki.service.BubbleServiceController
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalDate
@@ -36,6 +38,7 @@ private val EMPTY_STATS = DictationStats(count = 0, wordCount = 0, durationMs = 
 
 @Immutable
 data class HomeUiState(
+    val speech: SpeechInfo? = null,
     val loaded: Boolean = false,
     val serviceRunning: Boolean = false,
     val speechProviderConfigured: Boolean = false,
@@ -81,7 +84,12 @@ class HomeViewModel @Inject constructor(
         providerRepository.providers,
         stats
     ) { prefs, running, profiles, providers, (today, lifetime, recent) ->
+        val profile = profiles.firstOrNull { it.isActive }
+        val resolution = resolveEndpoint(providers, Purpose.SPEECH, profile?.speechProviderId, profile?.asrModel.orEmpty())
         HomeUiState(
+            speech = (resolution as? Resolution.Ready)?.endpoint?.let {
+                SpeechInfo(it.providerId, it.providerName, it.model, profile?.language, localHealthUrl(it.baseUrl))
+            },
             loaded = true,
             serviceRunning = running,
             speechProviderConfigured = providers.any { it.defaultModel(Purpose.SPEECH) != null },

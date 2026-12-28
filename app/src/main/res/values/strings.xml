@@ -630,4 +630,16 @@
         <item quantity="one">word</item>
         <item quantity="other">words</item>
     </plurals>
+    <string name="bubble_label_home">Floating button</string>
+    <string name="local_check">Checking server…</string>
+    <string name="local_ok">Server online</string>
+    <string name="local_down">Server unavailable</string>
+    <string name="local_loading">Loading model…</string>
+    <string name="asr_model_label">API model: %1$s</string>
+    <string name="asr_lang_label">Language: %1$s</string>
+    <string name="asr_auto">Auto</string>
+    <string name="asr_latency">Latency</string>
+    <string name="asr_seconds">%1$.2f s</string>
+    <string name="asr_missing">No speech model selected</string>
+    <string name="asr_provider_label">Provider: %1$s</string>
 </resources>

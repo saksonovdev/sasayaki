@@ -30,6 +30,7 @@ class WhisperEngine @Inject constructor(private val apiClientFactory: ApiClientF
         val languagePart = language?.toRequestBody("text/plain".toMediaType())
         val promptPart = prompt?.toRequestBody("text/plain".toMediaType())
 
+        val startedNs = System.nanoTime()
         val response = try {
             service.transcribe(filePart, modelPart, prompt = promptPart, language = languagePart)
         } catch (e: HttpException) {
@@ -38,6 +39,7 @@ class WhisperEngine @Inject constructor(private val apiClientFactory: ApiClientF
             service.transcribe(filePart, modelPart, language = languagePart)
         }
         val text = response.text ?: throw MissingTranscriptException()
+        lastAsrTiming.value = AsrTiming(endpoint.providerId, endpoint.model, (System.nanoTime() - startedNs) / 1_000_000)
         Result.success(text)
     } catch (e: CancellationException) {
         throw e
@@ -53,3 +55,8 @@ class WhisperEngine @Inject constructor(private val apiClientFactory: ApiClientF
 }
 
 class MissingTranscriptException : IOException("The speech server answered without a transcript.")
+
+// Process-local: never persist the recording, transcript or server credentials here.
+internal data class AsrTiming(val providerId: Long, val model: String, val ms: Long)
+
+internal val lastAsrTiming = kotlinx.coroutines.flow.MutableStateFlow<AsrTiming?>(null)
