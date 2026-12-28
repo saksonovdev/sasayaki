@@ -39,7 +39,7 @@ class HomeBubbleToggleTest {
             )
         }
 
-        compose.onNodeWithText("The bubble is off", useUnmergedTree = false).assertIsOff().performClick()
+        compose.onNodeWithText("Floating button", useUnmergedTree = false).assertIsOff().performClick()
 
         compose.runOnIdle { assertEquals(1, starts) }
     }

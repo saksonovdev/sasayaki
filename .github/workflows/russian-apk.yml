@@ -34,4 +34,6 @@ jobs:
           path: app/build/outputs/apk/release/app-release-unsigned.apk
           if-no-files-found: error
       - name: Tests and lint
-        run: ./gradlew testDebugUnitTest lintDebug
+        env:
+          JAVA_TOOL_OPTIONS: -Drobolectric.dependency.repo.url=https://repo.maven.apache.org/maven2
+        run: ./gradlew --continue testDebugUnitTest lintDebug
