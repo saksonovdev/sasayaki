@@ -50,6 +50,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -64,6 +67,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sasayaki.R
+import com.sasayaki.ui.common.profileLabel
 import com.sasayaki.data.db.entity.DictationStats
 import com.sasayaki.data.db.entity.DictationSummary
 import com.sasayaki.domain.model.DictationStatus
@@ -74,7 +78,6 @@ import com.sasayaki.ui.common.SetupItem
 import com.sasayaki.ui.common.copyText
 import com.sasayaki.ui.common.displaySourceApp
 import com.sasayaki.ui.common.formatCompactNumber
-import com.sasayaki.ui.common.formatDuration
 import com.sasayaki.ui.common.minutesSaved
 import com.sasayaki.ui.common.rememberPermissionItems
 import com.sasayaki.ui.common.rememberRestrictedSettingsLikely
@@ -168,10 +171,11 @@ fun HomeScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { padding ->
         LazyColumn(
+            modifier = Modifier.padding(top = padding.calculateTopPadding()).clipToBounds(),
             contentPadding = PaddingValues(
                 start = Spacing.screenHorizontal,
                 end = Spacing.screenHorizontal,
-                top = padding.calculateTopPadding() + Spacing.s,
+                top = Spacing.s,
                 bottom = padding.calculateBottomPadding() + Spacing.xl
             ),
             verticalArrangement = Arrangement.spacedBy(Spacing.xl)
@@ -252,7 +256,7 @@ private fun HomeHeader(activeProfile: Profile?, onOpenProfiles: () -> Unit) {
         if (activeProfile != null) {
             AssistChip(
                 onClick = onOpenProfiles,
-                label = { Text(activeProfile.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                label = { Text(profileLabel(activeProfile.name), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 leadingIcon = { Icon(SasayakiIcons.Tune, contentDescription = null, Modifier.size(AssistChipDefaults.IconSize)) },
                 trailingIcon = {
                     Icon(
@@ -424,7 +428,7 @@ private fun TodaySection(today: DictationStats, lifetime: DictationStats) {
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
             StatTile(
                 value = formatCompactNumber(today.wordCount),
-                label = stringResource(R.string.home_stat_words),
+                label = pluralStringResource(R.plurals.stat_word_label, today.wordCount),
                 modifier = Modifier.weight(1f)
             )
             StatTile(
@@ -446,7 +450,7 @@ private fun TodaySection(today: DictationStats, lifetime: DictationStats) {
                     R.plurals.home_all_time_summary,
                     lifetime.wordCount,
                     formatCompactNumber(lifetime.wordCount),
-                    formatDuration(lifetime.durationMs)
+                    spokenDuration(lifetime.durationMs)
                 ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -457,21 +461,33 @@ private fun TodaySection(today: DictationStats, lifetime: DictationStats) {
 }
 
 @Composable
+private fun spokenDuration(ms: Long): String {
+    val seconds = (ms / 1000).coerceAtLeast(0)
+    return when {
+        seconds >= 3600 -> stringResource(R.string.stat_hm, seconds / 3600, seconds / 60 % 60)
+        seconds >= 60 -> stringResource(R.string.stat_ms, seconds / 60, seconds % 60)
+        else -> stringResource(R.string.stat_s, seconds)
+    }
+}
+
+@Composable
 private fun StatTile(value: String, label: String, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier,
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceBright
     ) {
-        Column(modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.m)) {
+        Column(modifier = Modifier.padding(horizontal = Spacing.m, vertical = Spacing.m)) {
             Text(
                 text = value,
+                autoSize = TextAutoSize.StepBased(minFontSize = 14.sp, maxFontSize = 24.sp),
                 style = MaterialTheme.typography.headlineSmallEmphasized,
                 color = MaterialTheme.colorScheme.primary,
                 maxLines = 1
             )
             Text(
                 text = label,
+                autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = 12.sp),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1
@@ -578,7 +594,7 @@ private fun ProfileSwitcherSheet(profiles: List<Profile>, onSelect: (Long) -> Un
                             leadingContent = { RadioButton(selected = profile.isActive, onClick = null) },
                             supportingContent = { Text(profileSummary(profile), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                         ) {
-                            Text(profile.name)
+                            Text(profileLabel(profile.name))
                         }
                     }
                 }

@@ -4,7 +4,6 @@ import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
@@ -72,25 +71,26 @@ private fun SetupRow(item: SetupItem, shapes: ListItemShapes) {
         shapes = shapes,
         colors = segmentedItemColors(),
         leadingContent = { ItemIcon(item.icon) },
-        supportingContent = { Text(item.description) },
-        trailingContent = {
-            if (item.required) {
-                FilledTonalButton(onClick = item.onAction) { Text(item.actionLabel) }
-            } else {
-                TextButton(onClick = item.onAction) { Text(item.actionLabel) }
+        supportingContent = {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                if (!item.required) {
+                    Text(
+                        stringResource(R.string.setup_optional),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Text(item.description)
+                val action = Modifier.align(Alignment.End)
+                if (item.required) {
+                    FilledTonalButton(onClick = item.onAction, modifier = action) { Text(item.actionLabel) }
+                } else {
+                    TextButton(onClick = item.onAction, modifier = action) { Text(item.actionLabel) }
+                }
             }
         }
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-            Text(item.title)
-            if (!item.required) {
-                Text(
-                    stringResource(R.string.setup_optional),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
+        Text(item.title)
     }
 }
 

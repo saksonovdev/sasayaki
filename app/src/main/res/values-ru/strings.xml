@@ -49,8 +49,8 @@
     <string name="home_hero_on_body">Коснитесь плавающей кнопки в любом поле ввода.</string>
     <string name="home_hero_off_title">Плавающая кнопка выключена</string>
     <string name="home_hero_off_body">Включите её, чтобы диктовать в любом приложении.</string>
-    <string name="home_hero_keyboard_title">Голосовой ввод с клавиатуры готов</string>
-    <string name="home_hero_keyboard_body">Чтобы начать диктовку, нажмите микрофон на клавиатуре. При желании включите и плавающую кнопку.</string>
+    <string name="home_hero_keyboard_title">Диктовка готова</string>
+    <string name="home_hero_keyboard_body">Нажмите микрофон на клавиатуре или включите плавающую кнопку.</string>
     <string name="home_hero_setup_title">Почти готово</string>
     <string name="home_hero_setup_body">Выполните оставшиеся шаги, чтобы диктовать в любом приложении.</string>
     <plurals name="home_setup_progress">
@@ -67,7 +67,7 @@
         <item quantity="many">%1$d мин</item>
         <item quantity="other">%1$d мин</item>
     </plurals>
-    <string name="home_stat_saved_label">экономия времени на наборе</string>
+    <string name="home_stat_saved_label">экономия</string>
     <string name="home_stat_pace_label">слов/мин</string>
     <plurals name="home_all_time_summary">
         <item quantity="one">За всё время: %1$s слово · диктовка: %2$s</item>
@@ -114,7 +114,7 @@
     <string name="permission_microphone_name">Микрофон</string>
     <string name="permission_microphone_description">Записывает голос во время диктовки.</string>
     <string name="permission_notifications_name">Уведомления</string>
-    <string name="permission_notifications_description">Показывают, что плавающая кнопка включена, и позволяют её выключить.</string>
+    <string name="permission_notifications_description">В уведомлении можно отключить плавающую кнопку.</string>
     <string name="permission_blocked_description">Android больше не запрашивает доступ. Откройте «О приложении» → «Разрешения» и предоставьте его вручную.</string>
     <string name="setup_voice_input_title">Голосовой ввод Sasayaki</string>
     <string name="setup_voice_input_description">Позволяет открывать Sasayaki кнопкой микрофона. Включите голосовой ввод в списке клавиатур.</string>
@@ -614,4 +614,14 @@
     <string name="error_history_entry_missing">Этой диктовки больше нет в истории.</string>
     <string name="error_audio_missing">Аудиозапись этой диктовки больше недоступна.</string>
     <string name="error_invalid_pattern">Некорректное регулярное выражение.</string>
+    <string name="profile_default_label">По умолчанию</string>
+    <string name="stat_hm">%1$d ч %2$d мин</string>
+    <string name="stat_ms">%1$d мин %2$d с</string>
+    <string name="stat_s">%1$d с</string>
+    <plurals name="stat_word_label">
+        <item quantity="one">слово</item>
+        <item quantity="few">слова</item>
+        <item quantity="many">слов</item>
+        <item quantity="other">слов</item>
+    </plurals>
 </resources>

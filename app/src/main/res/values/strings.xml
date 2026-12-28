@@ -622,4 +622,12 @@
     <string name="error_history_entry_missing">This dictation is no longer in your history.</string>
     <string name="error_audio_missing">The saved audio for this dictation is gone.</string>
     <string name="error_invalid_pattern">This pattern is not a valid regular expression.</string>
+    <string name="profile_default_label">Default</string>
+    <string name="stat_hm">%1$dh %2$dm</string>
+    <string name="stat_ms">%1$dm %2$ds</string>
+    <string name="stat_s">%1$ds</string>
+    <plurals name="stat_word_label">
+        <item quantity="one">word</item>
+        <item quantity="other">words</item>
+    </plurals>
 </resources>

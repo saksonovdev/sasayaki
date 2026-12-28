@@ -14,6 +14,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sasayaki.R
+import com.sasayaki.ui.common.profileLabel
 import com.sasayaki.domain.model.Profile
 import com.sasayaki.domain.model.languageName
 import com.sasayaki.domain.provider.Provider
@@ -95,7 +96,7 @@ fun ProfilesScreen(state: ProfilesUiState, onActivate: (Long) -> Unit, onOpenPro
                                     }
                                 }
                             ) {
-                                Text(profile.name)
+                                Text(profileLabel(profile.name))
                             }
                         }
                     }

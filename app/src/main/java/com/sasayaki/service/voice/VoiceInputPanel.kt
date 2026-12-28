@@ -37,6 +37,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sasayaki.R
+import com.sasayaki.ui.common.profileLabel
 import com.sasayaki.domain.model.Profile
 import com.sasayaki.service.bubble.BubbleActions
 import com.sasayaki.service.bubble.BubbleAppearance
@@ -115,7 +116,7 @@ private fun ProfileChips(profiles: List<Profile>, onSelect: (Long) -> Unit, modi
             FilterChip(
                 selected = profile.isActive,
                 onClick = { onSelect(profile.id) },
-                label = { Text(profile.name, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                label = { Text(profileLabel(profile.name), maxLines = 1, overflow = TextOverflow.Ellipsis) }
             )
         }
     }

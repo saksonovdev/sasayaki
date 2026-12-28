@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.sasayaki.R
+import com.sasayaki.ui.common.profileLabel
 import com.sasayaki.domain.model.Profile
 import com.sasayaki.service.keepScreenOnWhileRecording
 import com.sasayaki.ui.theme.SasayakiIcons
@@ -405,7 +406,7 @@ fun ProfileMenu(profiles: List<Profile>, onSelect: (Long) -> Unit) {
                     ) {
                         RadioButton(selected = profile.isActive, onClick = null)
                         Text(
-                            profile.name,
+                            profileLabel(profile.name),
                             style = MaterialTheme.typography.bodyLarge,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
