@@ -82,26 +82,31 @@ fun VoiceInputPanel(
                     .height(PanelHeight)
                     .padding(vertical = Spacing.s)
             ) {
-                TopRow(profiles, onSelectProfile)
+                TopRow(profiles, onSelectProfile, onSwitchKeyboard)
                 Status(state, levels, modifier = Modifier.weight(1f))
-                Controls(state.phase, actions, onSwitchKeyboard)
+                Controls(state.phase, actions)
             }
         }
     }
 }
 
-// TopRow names Sasayaki, because the panel replaces the keyboard and could otherwise be mistaken for it.
+// Equal outer slots keep the profile strip centred, even when it scrolls.
 @Composable
-private fun TopRow(profiles: List<Profile>, onSelect: (Long) -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = Spacing.l)) {
-        Icon(SasayakiMark, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
-        Text(
-            text = "Sasayaki",
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(start = Spacing.xs, end = Spacing.s)
-        )
+private fun TopRow(profiles: List<Profile>, onSelect: (Long) -> Unit, onSwitchKeyboard: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.m),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(Modifier.size(SideButtonSize), contentAlignment = Alignment.Center) {
+            Icon(
+                SasayakiMark,
+                contentDescription = stringResource(R.string.app_name),
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(28.dp)
+            )
+        }
         ProfileChips(profiles, onSelect, modifier = Modifier.weight(1f))
+        SideButton(SasayakiIcons.Keyboard, stringResource(R.string.voice_back_to_keyboard), onSwitchKeyboard)
     }
 }
 
@@ -109,8 +114,8 @@ private fun TopRow(profiles: List<Profile>, onSelect: (Long) -> Unit) {
 private fun ProfileChips(profiles: List<Profile>, onSelect: (Long) -> Unit, modifier: Modifier = Modifier) {
     LazyRow(
         modifier = modifier,
-        contentPadding = PaddingValues(start = Spacing.xs, end = Spacing.m),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.s)
+        contentPadding = PaddingValues(horizontal = Spacing.xs),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.s, Alignment.CenterHorizontally)
     ) {
         items(profiles, key = Profile::id) { profile ->
             FilterChip(
@@ -151,9 +156,9 @@ private fun Status(state: BubbleUiState, levels: () -> List<Float>, modifier: Mo
                 }
             }
 
-            is BubblePhase.Processing -> Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Spacing.s)
+            is BubblePhase.Processing -> Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(Spacing.xs)
             ) {
                 LoadingIndicator(
                     modifier = Modifier.size(40.dp),
@@ -167,7 +172,7 @@ private fun Status(state: BubbleUiState, levels: () -> List<Float>, modifier: Mo
             BubblePhase.NoSpeech -> StatusText(stringResource(R.string.voice_no_speech))
 
             BubblePhase.Idle -> if (state.justInserted) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                     Icon(SasayakiIcons.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     StatusText(stringResource(R.string.voice_typed))
                 }
@@ -204,36 +209,29 @@ private fun PanelText(text: String, color: Color, modifier: Modifier) {
     )
 }
 
-/**
- * Controls keeps every button in a fixed slot, so the main button never moves under a thumb
- * as the dictation goes from recording to processing.
- */
+// The primary action stays on the same axis as the timer and waveform.
 @Composable
-private fun Controls(phase: BubblePhase, actions: BubbleActions, onSwitchKeyboard: () -> Unit) {
+private fun Controls(phase: BubblePhase, actions: BubbleActions) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = Spacing.m),
+        modifier = Modifier.fillMaxWidth().height(MainButtonSize),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
+        horizontalArrangement = Arrangement.spacedBy(Spacing.xl, Alignment.CenterHorizontally)
     ) {
-        SideButton(SasayakiIcons.Keyboard, stringResource(R.string.voice_back_to_keyboard), onSwitchKeyboard)
-        when (phase) {
-            is BubblePhase.Recording -> SideButton(SasayakiIcons.Close, stringResource(R.string.dictation_discard), actions.onCancel)
-            is BubblePhase.Processing -> SideButton(SasayakiIcons.Close, stringResource(R.string.action_cancel), actions.onCancelProcessing)
-            else -> Spacer(Modifier.size(SideButtonSize))
+        if (phase is BubblePhase.Recording) {
+            SideButton(SasayakiIcons.Close, stringResource(R.string.dictation_discard), actions.onCancel)
         }
-        MainButton(phase, actions)
+        if (phase is BubblePhase.Processing) {
+            SideButton(SasayakiIcons.Close, stringResource(R.string.action_cancel), actions.onCancelProcessing)
+        } else {
+            MainButton(phase, actions)
+        }
         if (phase is BubblePhase.Recording) {
             SideButton(
                 icon = if (phase.paused) SasayakiIcons.PlayArrow else SasayakiIcons.Pause,
                 description = stringResource(if (phase.paused) R.string.dictation_resume else R.string.dictation_pause),
                 onClick = actions.onTogglePause
             )
-        } else {
-            Spacer(Modifier.size(SideButtonSize))
         }
-        Spacer(Modifier.size(SideButtonSize))
     }
 }
 
