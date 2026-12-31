@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Icon
@@ -50,12 +51,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
@@ -64,21 +63,22 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sasayaki.R
-import com.sasayaki.ui.common.profileLabel
 import com.sasayaki.data.db.entity.DictationStats
 import com.sasayaki.data.db.entity.DictationSummary
 import com.sasayaki.domain.model.DictationStatus
 import com.sasayaki.domain.model.Profile
 import com.sasayaki.domain.model.languageName
+import com.sasayaki.domain.transcription.lastAsrTiming
 import com.sasayaki.ui.common.BUBBLE_KEYS
 import com.sasayaki.ui.common.SetupItem
 import com.sasayaki.ui.common.copyText
 import com.sasayaki.ui.common.displaySourceApp
 import com.sasayaki.ui.common.formatCompactNumber
-import com.sasayaki.domain.transcription.lastAsrTiming
+import com.sasayaki.ui.common.profileLabel
 import com.sasayaki.ui.common.rememberPermissionItems
 import com.sasayaki.ui.common.rememberRestrictedSettingsLikely
 import com.sasayaki.ui.common.rememberVoiceInputEnabled
@@ -336,11 +336,13 @@ private fun StatusHero(
                 ) {
                     if (heroMode == HeroMode.SETUP || heroMode == HeroMode.LOADING) {
                         BubbleOrb(active = false)
-                    } else Text(
-                        stringResource(R.string.bubble_label_home),
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.weight(1f)
-                    )
+                    } else {
+                        Text(
+                            stringResource(R.string.bubble_label_home),
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
                     if (heroMode == HeroMode.ON || heroMode == HeroMode.OFF || heroMode == HeroMode.KEYBOARD) {
                         BubbleSwitch(checked = heroMode == HeroMode.ON)
                     }

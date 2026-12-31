@@ -14,13 +14,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sasayaki.R
-import com.sasayaki.ui.common.profileLabel
 import com.sasayaki.domain.model.Profile
 import com.sasayaki.domain.model.languageName
 import com.sasayaki.domain.provider.Provider
 import com.sasayaki.domain.provider.Purpose
 import com.sasayaki.domain.provider.Resolution
 import com.sasayaki.domain.provider.resolveEndpoint
+import com.sasayaki.ui.common.profileLabel
 import com.sasayaki.ui.components.ItemIcon
 import com.sasayaki.ui.components.SegmentedGroup
 import com.sasayaki.ui.components.SettingsPage
