@@ -1,3 +1,15 @@
+# Sasayaki RU · голосовой ввод на Android
+
+Ветка [`l10n/ru`](https://github.com/saksonovdev/sasayaki/tree/l10n/ru) содержит русский интерфейс, отдельный пакет приложения и индикатор локального Whisper. `main` следует за [оригиналом pluja/sasayaki](https://github.com/pluja/sasayaki). Для установки русской версии на тестовый телефон используйте [инструкцию сборки](README.ru.md#сборка-для-проверки).
+
+[Руководство на русском](README.ru.md) · [Настройка Whisper в Termux](docs/local-whisper.ru.md) · [Сообщить об ошибке](docs/local-whisper.ru.md#отчёт-об-ошибке) · [Правила для агентов](AGENTS.md)
+
+**Отдельного подписанного релиза Sasayaki RU пока нет.** Артефакт `Sasayaki-RU-unsigned` в Actions требует подписи. Кнопки Releases и Obtainium ниже относятся к оригинальному `com.sasayaki`.
+
+## Upstream guide
+
+The English guide, badges, release links and signing instructions below describe [pluja/sasayaki](https://github.com/pluja/sasayaki/). The [RU fork](README.ru.md) uses a separate application ID and build workflow.
+
 <p align="center"><a href="https://keepandroidopen.org/"><b>ANDROID WILL BECOME A LOCKED-DOWN PLATFORM</b></a></p>
 
 <p align="center">
@@ -68,6 +80,8 @@ Sasayaki does the same job as [WisprFlow](https://wisprflow.ai), except it costs
 </p>
 
 ## Install
+
+For **Sasayaki RU**, follow the [fork build guide](README.ru.md). The following instructions install the original app.
 
 Grab the latest APK from the [releases](https://github.com/pluja/sasayaki/releases) page and install it. [Obtainium](https://github.com/ImranR98/Obtainium) can keep it updated for you:
 
@@ -155,6 +169,8 @@ Two further suites measure the post-processing prompts against real models. They
 Both write a report under `app/build/reports/benchmark/`.
 
 ### Release signing
+
+This section documents upstream's signing history. The [Russian APK workflow](.github/workflows/russian-apk.yml) produces an unsigned artifact for a different package.
 
 Releases are signed with a private key that never enters the repository. Versions up to and including the last debug-signed release used the public debug key, so `signing/lineage` holds a one-time proof, signed by that key, that hands updates over to the new one. Phones on Android 9 and later accept the new releases as normal updates. Once a phone has installed one, an APK signed only with the debug key is refused.
 
