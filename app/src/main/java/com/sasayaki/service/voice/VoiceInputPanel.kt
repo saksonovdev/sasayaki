@@ -37,7 +37,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sasayaki.R
-import com.sasayaki.ui.common.profileLabel
 import com.sasayaki.domain.model.Profile
 import com.sasayaki.service.bubble.BubbleActions
 import com.sasayaki.service.bubble.BubbleAppearance
@@ -47,6 +46,7 @@ import com.sasayaki.service.bubble.BubbleUiState
 import com.sasayaki.service.bubble.Waveform
 import com.sasayaki.service.bubble.formatElapsed
 import com.sasayaki.service.keepScreenOnWhileRecording
+import com.sasayaki.ui.common.profileLabel
 import com.sasayaki.ui.theme.SasayakiIcons
 import com.sasayaki.ui.theme.SasayakiMark
 import com.sasayaki.ui.theme.Spacing

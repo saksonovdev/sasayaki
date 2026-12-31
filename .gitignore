@@ -36,6 +36,8 @@ output/
 !.env.example
 *.md
 !README.md
+!/README.ru.md
+!/AGENTS.md
 !docs/*.md
 
 # Local leftovers from the retired fine-tuning recipe

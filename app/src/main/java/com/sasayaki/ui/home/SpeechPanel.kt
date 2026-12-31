@@ -60,32 +60,34 @@ internal fun SpeechPanel(speech: SpeechInfo?) {
         return
     }
     val endpoint = speech.healthUrl
-    if (endpoint != null) key(endpoint) {
-        val checks = remember(endpoint) {
-            flow {
-                emit(Health.CHECKING)
-                while (true) {
-                    emit(probe(endpoint))
-                    delay(15000L)
-                }
-            }.flowOn(Dispatchers.IO)
-        }
-        val health by checks.collectAsStateWithLifecycle(initialValue = Health.CHECKING)
-        val label = when (health) {
-            Health.CHECKING -> R.string.local_check
-            Health.ONLINE -> R.string.local_ok
-            Health.LOADING -> R.string.local_loading
-            Health.OFFLINE -> R.string.local_down
-        }
-        Text(
-            "●  " + stringResource(label),
-            style = MaterialTheme.typography.titleMedium,
-            color = when (health) {
-                Health.OFFLINE -> MaterialTheme.colorScheme.error
-                Health.ONLINE -> MaterialTheme.colorScheme.primary
-                else -> MaterialTheme.colorScheme.tertiary
+    if (endpoint != null) {
+        key(endpoint) {
+            val checks = remember(endpoint) {
+                flow {
+                    emit(Health.CHECKING)
+                    while (true) {
+                        emit(probe(endpoint))
+                        delay(15000L)
+                    }
+                }.flowOn(Dispatchers.IO)
             }
-        )
+            val health by checks.collectAsStateWithLifecycle(initialValue = Health.CHECKING)
+            val label = when (health) {
+                Health.CHECKING -> R.string.local_check
+                Health.ONLINE -> R.string.local_ok
+                Health.LOADING -> R.string.local_loading
+                Health.OFFLINE -> R.string.local_down
+            }
+            Text(
+                "●  " + stringResource(label),
+                style = MaterialTheme.typography.titleMedium,
+                color = when (health) {
+                    Health.OFFLINE -> MaterialTheme.colorScheme.error
+                    Health.ONLINE -> MaterialTheme.colorScheme.primary
+                    else -> MaterialTheme.colorScheme.tertiary
+                }
+            )
+        }
     }
     val language = speech.language?.takeIf { it.isNotBlank() }?.let { languageName(it) } ?: stringResource(R.string.asr_auto)
     Text(
