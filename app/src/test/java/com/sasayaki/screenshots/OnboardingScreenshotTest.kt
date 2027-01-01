@@ -4,7 +4,9 @@ import android.app.Application
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.sasayaki.data.api.Health
 import com.sasayaki.data.repository.ConnectionResult
+import com.sasayaki.domain.provider.LocalWhisper
 import com.sasayaki.domain.provider.ModelInfo
 import com.sasayaki.domain.provider.ModelKind
 import com.sasayaki.ui.common.SetupItem
@@ -31,7 +33,6 @@ class OnboardingScreenshotTest {
     val compose = createComposeRule()
 
     private val models = listOf(ModelInfo("whisper-1", ModelKind.SPEECH), ModelInfo("gpt-4o-mini", ModelKind.CHAT))
-    private val actions = ProviderEditorActions({}, {}, {}, {}, {}, {}, {}, {}, {})
     private val permissions = listOf(
         SetupItem("microphone", "Microphone", "Records your voice while you dictate.", SasayakiIcons.Mic, true, true, "Allow") {
         },
@@ -78,9 +79,9 @@ class OnboardingScreenshotTest {
         step = step,
         providerForm = form,
         providerState = state,
-        providerActions = actions,
+        providerActions = editorActions,
         setup = OnboardingSetup(method, items, restrictedSettingsLikely = false, bubbleRunning = false),
-        actions = OnboardingActions(onStep = {}, onMethod = {}, onSaveProvider = {}, onFinish = {})
+        actions = OnboardingActions(onStep = {}, onMethod = {}, onFinish = {})
     )
 
     @Test
@@ -95,6 +96,15 @@ class OnboardingScreenshotTest {
             OnboardingStep.PROVIDER,
             ProviderForm("OpenAI", "https://api.openai.com/v1", "sk-secret", "whisper-1", null),
             ProviderEditorUiState(loaded = true, result = ConnectionResult.Connected(models), models = models)
+        )
+    }
+
+    @Test
+    fun localWhisper() = compose.screenshot("onboarding_local_whisper_dark", dark = true) {
+        onboarding(
+            OnboardingStep.PROVIDER,
+            ProviderForm(LocalWhisper.NAME, LocalWhisper.URL, "", LocalWhisper.MODEL, null),
+            ProviderEditorUiState(loaded = true, localHealth = Health.ONLINE)
         )
     }
 
@@ -128,3 +138,18 @@ class OnboardingScreenshotTest {
     @Test
     fun tryIt() = compose.screenshot("onboarding_try_light") { onboarding(OnboardingStep.TRY) }
 }
+
+internal val editorActions = ProviderEditorActions(
+    onNameChange = {},
+    onUrlChange = {},
+    onApiKeyChange = {},
+    onSpeechModel = {},
+    onCleanupModel = {},
+    onTest = {},
+    onLocalWhisper = {},
+    onManual = {},
+    onDismissConfirmation = {},
+    onAdd = {},
+    onDelete = {},
+    onBack = {}
+)

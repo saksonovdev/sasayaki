@@ -1,5 +1,6 @@
 package com.sasayaki.ui.settings
 
+import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
@@ -35,17 +37,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sasayaki.R
 import com.sasayaki.data.repository.ConnectionResult
+import com.sasayaki.data.repository.LocalWhisperPlan
 import com.sasayaki.domain.provider.ModelKind
 import com.sasayaki.domain.provider.Purpose
 import com.sasayaki.domain.provider.suitableFor
@@ -64,8 +69,12 @@ private const val MODEL_PREVIEW_COUNT = 6
 @Composable
 fun ProviderEditorRoute(onDone: () -> Unit, viewModel: ProviderEditorViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     LaunchedEffect(state.finished) {
-        if (state.finished) onDone()
+        if (state.finished) {
+            if (state.localHealth != null) Toast.makeText(context, R.string.local_whisper_try, Toast.LENGTH_LONG).show()
+            onDone()
+        }
     }
     ProviderEditorScreen(
         isNew = viewModel.isNew,
@@ -75,17 +84,21 @@ fun ProviderEditorRoute(onDone: () -> Unit, viewModel: ProviderEditorViewModel =
     )
 }
 
-fun providerEditorActions(draft: ProviderDraft, onAdd: () -> Unit, onDelete: () -> Unit, onBack: () -> Unit) = ProviderEditorActions(
-    onNameChange = draft::onNameChange,
-    onUrlChange = draft::onUrlChange,
-    onApiKeyChange = draft::onApiKeyChange,
-    onSpeechModel = draft::onSpeechModel,
-    onCleanupModel = draft::onCleanupModel,
-    onTest = draft::test,
-    onAdd = onAdd,
-    onDelete = onDelete,
-    onBack = onBack
-)
+fun providerEditorActions(draft: ProviderDraft, onAdd: (LocalWhisperPlan?) -> Unit, onDelete: () -> Unit, onBack: () -> Unit) =
+    ProviderEditorActions(
+        onNameChange = draft::onNameChange,
+        onUrlChange = draft::onUrlChange,
+        onApiKeyChange = draft::onApiKeyChange,
+        onSpeechModel = draft::onSpeechModel,
+        onCleanupModel = draft::onCleanupModel,
+        onTest = draft::test,
+        onLocalWhisper = draft::useLocalWhisper,
+        onManual = draft::editManually,
+        onDismissConfirmation = draft::dismissConfirmation,
+        onAdd = onAdd,
+        onDelete = onDelete,
+        onBack = onBack
+    )
 
 data class ProviderForm(val name: String, val url: String, val apiKey: String, val speechModel: String?, val cleanupModel: String?)
 
@@ -96,7 +109,10 @@ class ProviderEditorActions(
     val onSpeechModel: (String?) -> Unit,
     val onCleanupModel: (String?) -> Unit,
     val onTest: () -> Unit,
-    val onAdd: () -> Unit,
+    val onLocalWhisper: () -> Unit,
+    val onManual: () -> Unit,
+    val onDismissConfirmation: () -> Unit,
+    val onAdd: (LocalWhisperPlan?) -> Unit,
     val onDelete: () -> Unit,
     val onBack: () -> Unit
 )
@@ -107,8 +123,10 @@ fun ProviderEditorScreen(isNew: Boolean, form: ProviderForm, state: ProviderEdit
     val intro = stringResource(R.string.provider_intro)
 
     SettingsPage(
-        title = if (isNew) stringResource(R.string.provider_add) else form.name.ifBlank { stringResource(R.string.provider_untitled) },
+        title = if (isNew) stringResource(R.string.provider_new) else form.name.ifBlank { stringResource(R.string.provider_untitled) },
         onBack = actions.onBack,
+        modifier = Modifier.imePadding(),
+        listState = rememberProviderListState(state.localHealth),
         itemSpacing = Spacing.l,
         actions = {
             if (!isNew) {
@@ -119,7 +137,19 @@ fun ProviderEditorScreen(isNew: Boolean, form: ProviderForm, state: ProviderEdit
         }
     ) {
         if (isNew) {
-            pageIntro(intro)
+            if (state.localHealth == null) pageIntro(intro)
+            item(key = "whisper") { LocalWhisperOption(state, actions) }
+            if (state.localHealth != null) {
+                item(key = "review") {
+                    if (state.saveFailed) SaveError()
+                    Button(
+                        onClick = { actions.onAdd(null) },
+                        enabled = state.canSave,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = ButtonDefaults.MediumContainerHeight)
+                    ) { Text(stringResource(R.string.action_continue)) }
+                }
+                return@SettingsPage
+            }
         }
         item(key = "connection") {
             ProviderConnectionForm(form, state, actions)
@@ -135,7 +165,10 @@ fun ProviderEditorScreen(isNew: Boolean, form: ProviderForm, state: ProviderEdit
                 if (state.testing) {
                     LoadingIndicator(modifier = Modifier.size(28.dp), color = MaterialTheme.colorScheme.onPrimary)
                 } else {
-                    Text(stringResource(if (state.models.isEmpty()) R.string.provider_test else R.string.provider_test_again))
+                    Text(
+                        stringResource(if (state.models.isEmpty()) R.string.provider_test else R.string.provider_test_again),
+                        textAlign = TextAlign.Center
+                    )
                 }
             }
         }
@@ -156,18 +189,21 @@ fun ProviderEditorScreen(isNew: Boolean, form: ProviderForm, state: ProviderEdit
         }
         if (isNew) {
             item(key = "add") {
+                if (state.saveFailed) SaveError()
                 FilledTonalButton(
-                    onClick = actions.onAdd,
-                    enabled = form.url.isNotBlank(),
+                    onClick = { actions.onAdd(null) },
+                    enabled = state.canSave && form.url.isNotBlank(),
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = ButtonDefaults.MediumContainerHeight)
                 ) {
-                    Text(stringResource(R.string.provider_add))
+                    Text(stringResource(R.string.provider_add), textAlign = TextAlign.Center)
                 }
             }
         }
     }
+
+    LocalWhisperConfirmation(state, actions)
 
     if (confirmDelete) {
         DestructiveDialog(
@@ -186,18 +222,27 @@ fun ProviderEditorScreen(isNew: Boolean, form: ProviderForm, state: ProviderEdit
 }
 
 @Composable
+private fun SaveError() {
+    Text(stringResource(R.string.provider_save_failed), color = MaterialTheme.colorScheme.error)
+}
+
+@Composable
 internal fun ProviderConnectionForm(form: ProviderForm, state: ProviderEditorUiState, actions: ProviderEditorActions) {
     var revealKey by rememberSaveable { mutableStateOf(false) }
     Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceBright) {
         Column(modifier = Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
             OutlinedTextField(
                 value = form.url,
-                onValueChange = actions.onUrlChange,
+                onValueChange = {
+                    val address = it.trimEnd('\n', '\r')
+                    if ('\n' !in address && '\r' !in address) actions.onUrlChange(address)
+                },
                 enabled = state.loaded,
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(stringResource(R.string.provider_server_address)) },
                 placeholder = { Text("https://api.example.com") },
-                singleLine = true,
+                // Leave the port visible even at double font size on narrow phones.
+                maxLines = 2,
                 isError = state.urlError != null,
                 supportingText = {
                     when {

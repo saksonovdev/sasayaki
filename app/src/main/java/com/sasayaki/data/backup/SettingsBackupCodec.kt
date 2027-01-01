@@ -304,9 +304,12 @@ fun carriedApiKeys(previous: List<Provider>, restored: Map<Long, Provider>): Map
     val withKeys = previous.filter { it.apiKey.isNotBlank() }
     val byServerAndName = withKeys.associateBy { serverKey(it.baseUrl) to it.name.trim() }
     val byServer = withKeys.groupBy { serverKey(it.baseUrl) }
+    // Local Whisper can deliberately share an address with a separate, authenticated provider.
+    val keyless = previous.filter { it.apiKey.isBlank() }.mapTo(mutableSetOf()) { serverKey(it.baseUrl) to it.name.trim() }
     return restored.mapNotNull { (id, provider) ->
         val server = serverKey(provider.baseUrl)
-        val match = byServerAndName[server to provider.name.trim()] ?: byServer[server]?.singleOrNull()
+        val identity = server to provider.name.trim()
+        val match = byServerAndName[identity] ?: byServer[server]?.singleOrNull()?.takeUnless { identity in keyless }
         match?.let { id to it.apiKey }
     }.toMap()
 }

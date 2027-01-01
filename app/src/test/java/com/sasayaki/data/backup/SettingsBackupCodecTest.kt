@@ -153,6 +153,14 @@ class SettingsBackupCodecTest {
     }
 
     @Test
+    fun `restoring the local Whisper preset keeps the key on its original provider only`() {
+        val secured = Provider(1, "Whisper (Termux)", "http://127.0.0.1:18765/v1", apiKey = "test-key", speechModel = "whisper-1")
+        val preset = Provider(2, "Whisper (Termux) 2", "http://127.0.0.1:18765", speechModel = "whisper-1")
+        val restored = mapOf(10L to secured.copy(apiKey = ""), 11L to preset)
+        assertEquals(mapOf(10L to "test-key"), carriedApiKeys(listOf(secured, preset), restored))
+    }
+
+    @Test
     fun `two accounts on one server keep their own keys`() {
         val previous = listOf(
             Provider(1, "Personal", "https://api.example.com/v1", apiKey = "sk-personal"),

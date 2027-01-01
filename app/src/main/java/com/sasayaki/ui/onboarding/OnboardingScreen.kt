@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Button
@@ -80,11 +81,14 @@ import com.sasayaki.ui.common.rememberVoiceInputItem
 import com.sasayaki.ui.components.SetupGroup
 import com.sasayaki.ui.settings.ConnectionResultCard
 import com.sasayaki.ui.settings.DefaultModels
+import com.sasayaki.ui.settings.LocalWhisperConfirmation
+import com.sasayaki.ui.settings.LocalWhisperOption
 import com.sasayaki.ui.settings.ProviderConnectionForm
 import com.sasayaki.ui.settings.ProviderEditorActions
 import com.sasayaki.ui.settings.ProviderEditorUiState
 import com.sasayaki.ui.settings.ProviderForm
 import com.sasayaki.ui.settings.providerEditorActions
+import com.sasayaki.ui.settings.rememberProviderListState
 import com.sasayaki.ui.theme.SasayakiIcons
 import com.sasayaki.ui.theme.SasayakiLogo
 import com.sasayaki.ui.theme.Spacing
@@ -103,12 +107,7 @@ data class OnboardingSetup(
     val ready: Boolean get() = items.none { it.required && !it.done }
 }
 
-class OnboardingActions(
-    val onStep: (OnboardingStep) -> Unit,
-    val onMethod: (DictationMethod) -> Unit,
-    val onSaveProvider: () -> Unit,
-    val onFinish: () -> Unit
-)
+class OnboardingActions(val onStep: (OnboardingStep) -> Unit, val onMethod: (DictationMethod) -> Unit, val onFinish: () -> Unit)
 
 @Composable
 fun OnboardingRoute(onFinished: () -> Unit, viewModel: OnboardingViewModel = hiltViewModel()) {
@@ -136,12 +135,16 @@ fun OnboardingRoute(onFinished: () -> Unit, viewModel: OnboardingViewModel = hil
         step = step,
         providerForm = viewModel.draft.form,
         providerState = providerState,
-        providerActions = providerEditorActions(viewModel.draft, onAdd = {}, onDelete = {}, onBack = {}),
+        providerActions = providerEditorActions(
+            viewModel.draft,
+            onAdd = { confirmed -> viewModel.saveProvider(confirmed) { step = OnboardingStep.METHOD } },
+            onDelete = {},
+            onBack = {}
+        ),
         setup = setup,
         actions = OnboardingActions(
             onStep = { step = it },
             onMethod = { method = it },
-            onSaveProvider = { viewModel.saveProvider { step = OnboardingStep.METHOD } },
             onFinish = { viewModel.complete(onFinished) }
         )
     )
@@ -192,7 +195,7 @@ fun OnboardingScreen(
         bottomBar = {
             // Leave room for the focused server field while the keyboard is open.
             if (step != OnboardingStep.PROVIDER || !WindowInsets.isImeVisible) {
-                OnboardingBottomBar(step, providerForm, setup, actions)
+                OnboardingBottomBar(step, providerForm, providerState, setup, actions) { providerActions.onAdd(null) }
             }
         }
     ) { padding ->
@@ -210,6 +213,11 @@ fun OnboardingScreen(
         ) { current ->
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
+                state = if (current == OnboardingStep.PROVIDER) {
+                    rememberProviderListState(providerState.localHealth)
+                } else {
+                    rememberLazyListState()
+                },
                 contentPadding = PaddingValues(horizontal = Spacing.screenHorizontal, vertical = Spacing.l),
                 verticalArrangement = Arrangement.spacedBy(Spacing.l)
             ) {
@@ -223,10 +231,18 @@ fun OnboardingScreen(
             }
         }
     }
+    if (step == OnboardingStep.PROVIDER) LocalWhisperConfirmation(providerState, providerActions)
 }
 
 @Composable
-private fun OnboardingBottomBar(step: OnboardingStep, providerForm: ProviderForm, setup: OnboardingSetup, actions: OnboardingActions) {
+private fun OnboardingBottomBar(
+    step: OnboardingStep,
+    providerForm: ProviderForm,
+    providerState: ProviderEditorUiState,
+    setup: OnboardingSetup,
+    actions: OnboardingActions,
+    onSaveProvider: () -> Unit
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -248,8 +264,15 @@ private fun OnboardingBottomBar(step: OnboardingStep, providerForm: ProviderForm
                     else -> null
                 }
                 blocker?.let { BlockerText(stringResource(it)) }
-                PrimaryButton(stringResource(R.string.action_continue), enabled = blocker == null, onClick = actions.onSaveProvider)
-                TextButton(onClick = { actions.onStep(OnboardingStep.METHOD) }) { Text(stringResource(R.string.onboarding_set_up_later)) }
+                if (providerState.saveFailed) BlockerText(stringResource(R.string.provider_save_failed))
+                PrimaryButton(
+                    stringResource(R.string.action_continue),
+                    enabled = blocker == null && providerState.canSave,
+                    onClick = onSaveProvider
+                )
+                TextButton(onClick = { actions.onStep(OnboardingStep.METHOD) }, enabled = !providerState.saving) {
+                    Text(stringResource(R.string.onboarding_set_up_later))
+                }
             }
 
             OnboardingStep.METHOD -> PrimaryButton(stringResource(R.string.action_continue)) { actions.onStep(OnboardingStep.PERMISSIONS) }
@@ -378,7 +401,25 @@ private fun WelcomePoint(icon: ImageVector, title: String, body: String) {
 }
 
 private fun LazyListScope.provider(form: ProviderForm, state: ProviderEditorUiState, actions: ProviderEditorActions) {
-    stepHeader(R.string.onboarding_provider_title, R.string.onboarding_provider_body)
+    val manual = state.localHealth == null
+    item(key = "header") {
+        Text(
+            stringResource(if (manual) R.string.onboarding_provider_title else R.string.local_whisper_phone),
+            style = if (manual) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.headlineSmall
+        )
+    }
+    item(key = "whisper") {
+        LocalWhisperOption(state, actions)
+        if (manual) {
+            Text(
+                stringResource(R.string.onboarding_provider_body),
+                modifier = Modifier.padding(start = Spacing.xs, top = Spacing.s, end = Spacing.xs),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+    if (!manual) return
     item(key = "form") { ProviderConnectionForm(form, state, actions) }
     item(key = "test") {
         Button(
@@ -389,7 +430,7 @@ private fun LazyListScope.provider(form: ProviderForm, state: ProviderEditorUiSt
             if (state.testing) {
                 LoadingIndicator(modifier = Modifier.size(24.dp), color = MaterialTheme.colorScheme.onPrimary)
             } else {
-                Text(stringResource(R.string.onboarding_test_connection))
+                Text(stringResource(R.string.onboarding_test_connection), textAlign = TextAlign.Center)
             }
         }
     }

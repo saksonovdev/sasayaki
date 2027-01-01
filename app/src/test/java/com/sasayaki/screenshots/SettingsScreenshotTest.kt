@@ -4,10 +4,12 @@ import android.app.Application
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.sasayaki.data.api.Health
 import com.sasayaki.data.preferences.BubbleSize
 import com.sasayaki.data.preferences.UserPreferences
 import com.sasayaki.data.repository.ConnectionResult
 import com.sasayaki.domain.model.TextReplacementRule
+import com.sasayaki.domain.provider.LocalWhisper
 import com.sasayaki.domain.provider.ModelInfo
 import com.sasayaki.domain.provider.ModelKind
 import com.sasayaki.domain.provider.Provider
@@ -20,7 +22,6 @@ import com.sasayaki.ui.settings.BackupScreen
 import com.sasayaki.ui.settings.BubbleSettingsActions
 import com.sasayaki.ui.settings.BubbleSettingsScreen
 import com.sasayaki.ui.settings.LicensesScreen
-import com.sasayaki.ui.settings.ProviderEditorActions
 import com.sasayaki.ui.settings.ProviderEditorScreen
 import com.sasayaki.ui.settings.ProviderEditorUiState
 import com.sasayaki.ui.settings.ProviderForm
@@ -54,8 +55,6 @@ class SettingsScreenshotTest {
     )
 
     private val noDestinations = SettingsDestinations({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
-
-    private val editorActions = ProviderEditorActions({}, {}, {}, {}, {}, {}, {}, {}, {})
 
     @Test
     fun overview() = compose.screenshot("settings_overview_light") {
@@ -164,6 +163,16 @@ class SettingsScreenshotTest {
             isNew = true,
             form = ProviderForm(name = "", url = "", apiKey = "", speechModel = null, cleanupModel = null),
             state = ProviderEditorUiState(loaded = true),
+            actions = editorActions
+        )
+    }
+
+    @Test
+    fun localWhisper() = compose.screenshot("settings_local_whisper_light") {
+        ProviderEditorScreen(
+            isNew = true,
+            form = ProviderForm(LocalWhisper.NAME, LocalWhisper.URL, "", LocalWhisper.MODEL, null),
+            state = ProviderEditorUiState(loaded = true, localHealth = Health.OFFLINE),
             actions = editorActions
         )
     }

@@ -182,9 +182,9 @@
     <string name="onboarding_point_cleanup_body">Add a chat model and SasayakiRU drops filler words and applies your self-corrections.</string>
 
     <string name="onboarding_provider_title">Dictation server</string>
-    <string name="onboarding_provider_body">Enter the address of Whisper on your phone or another OpenAI-compatible server.</string>
+    <string name="onboarding_provider_body">Start Whisper in Termux or enter the address of another OpenAI-compatible server.</string>
     <string name="onboarding_test_connection">Test connection</string>
-    <string name="onboarding_provider_needs_url">Enter your server address.</string>
+    <string name="onboarding_provider_needs_url">Choose Whisper or enter a server address.</string>
     <string name="onboarding_provider_needs_model">Test the connection or choose a speech to text model.</string>
     <string name="onboarding_cleanup_on">Cleanup is on: a chat model will tidy each dictation before it is typed.</string>
     <string name="onboarding_cleanup_optional">Cleanup is optional. It needs a chat model (an LLM) to remove filler words and fix self-corrections. Pick one under Cleanup above, or add it later in Settings.</string>
@@ -477,9 +477,11 @@
     <string name="provider_uses_cleanup">Cleanup · %1$s</string>
     <string name="provider_no_default_models">No default models yet</string>
     <string name="provider_add">Add provider</string>
+    <string name="provider_new">New provider</string>
     <string name="provider_untitled">Provider</string>
     <string name="provider_delete">Delete provider</string>
-    <string name="provider_intro">Any OpenAI-compatible server works: your own (speaches, whisper.cpp, llama.cpp) or a hosted one.</string>
+    <string name="provider_intro">Connect to Whisper running in Termux or enter the address of another OpenAI-compatible server.</string>
+    <string name="provider_save_failed">Couldn’t save your settings. Try again.</string>
     <string name="provider_test">Test connection</string>
     <string name="provider_test_again">Test again</string>
     <string name="provider_delete_named_title">Delete %1$s?</string>
@@ -635,6 +637,18 @@
     <string name="local_ok">Server online</string>
     <string name="local_down">Server unavailable</string>
     <string name="local_loading">Loading model…</string>
+    <string name="local_whisper_phone">Whisper on this phone</string>
+    <string name="local_whisper_manual">Set up manually</string>
+    <string name="local_whisper_no_key">No API key</string>
+    <string name="local_whisper_cleanup_off">Text cleanup off</string>
+    <string name="local_whisper_profile">Set up dictation for “%1$s”?</string>
+    <string name="local_whisper_reuse">This profile will use the existing provider “%1$s”.</string>
+    <string name="local_whisper_new">This will add “%1$s” as a provider.</string>
+    <string name="local_whisper_conflict">A provider at this address uses a different key or model. Create “%1$s” as a separate provider? The original provider and its key will stay unchanged.</string>
+    <string name="local_whisper_changed">The profile or provider changed. Review these settings again.</string>
+    <string name="local_whisper_create">Create</string>
+    <string name="local_whisper_apply">Apply</string>
+    <string name="local_whisper_try">Profile updated. Try dictating a sentence.</string>
     <string name="asr_model_label">API model: %1$s</string>
     <string name="asr_lang_label">Language: %1$s</string>
     <string name="asr_auto">Auto</string>
