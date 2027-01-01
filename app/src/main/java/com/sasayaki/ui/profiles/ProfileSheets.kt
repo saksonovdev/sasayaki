@@ -32,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -89,7 +90,8 @@ private fun RadioRow(label: String, supporting: String?, selected: Boolean, onCl
 @Composable
 fun LanguageSheet(selected: String?, onSelect: (String?) -> Unit, onDismiss: () -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
-    val all = remember { speechLanguages() }
+    val locale = LocalConfiguration.current.locales[0]
+    val all = remember(locale) { speechLanguages(locale) }
     val suggested = remember(all) {
         val deviceLocales = LocaleListCompat.getAdjustedDefault()
         val codes = (0 until deviceLocales.size()).mapNotNull { deviceLocales[it]?.language }.distinct()

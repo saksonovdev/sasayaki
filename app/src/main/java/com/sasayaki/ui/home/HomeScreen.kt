@@ -58,6 +58,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
@@ -74,13 +75,13 @@ import com.sasayaki.data.db.entity.DictationStats
 import com.sasayaki.data.db.entity.DictationSummary
 import com.sasayaki.domain.model.DictationStatus
 import com.sasayaki.domain.model.Profile
-import com.sasayaki.domain.model.languageName
 import com.sasayaki.domain.transcription.lastAsrTiming
 import com.sasayaki.ui.common.BUBBLE_KEYS
 import com.sasayaki.ui.common.SetupItem
 import com.sasayaki.ui.common.copyText
 import com.sasayaki.ui.common.displaySourceApp
 import com.sasayaki.ui.common.formatCompactNumber
+import com.sasayaki.ui.common.languageLabel
 import com.sasayaki.ui.common.profileLabel
 import com.sasayaki.ui.common.rememberPermissionItems
 import com.sasayaki.ui.common.rememberRestrictedSettingsLikely
@@ -434,6 +435,7 @@ private fun BubbleOrb(active: Boolean) {
 
 @Composable
 private fun TodaySection(today: DictationStats, lifetime: DictationStats, speech: SpeechInfo?) {
+    val locale = LocalConfiguration.current.locales[0]
     val timing by lastAsrTiming.collectAsStateWithLifecycle()
     val latency = timing?.takeIf { it.providerId == speech?.id && it.model == speech.model }
     Column {
@@ -443,7 +445,7 @@ private fun TodaySection(today: DictationStats, lifetime: DictationStats, speech
             val labelWidth = with(LocalDensity.current) { 10.sp.toDp() * 6 }
             val tile = Modifier.weight(1f).widthIn(min = labelWidth + Spacing.m * 2)
             StatTile(
-                value = formatCompactNumber(today.wordCount),
+                value = formatCompactNumber(today.wordCount, locale),
                 label = pluralStringResource(R.plurals.stat_word_label, today.wordCount),
                 modifier = tile
             )
@@ -463,7 +465,7 @@ private fun TodaySection(today: DictationStats, lifetime: DictationStats, speech
                 text = pluralStringResource(
                     R.plurals.home_all_time_summary,
                     lifetime.wordCount,
-                    formatCompactNumber(lifetime.wordCount),
+                    formatCompactNumber(lifetime.wordCount, locale),
                     spokenDuration(lifetime.durationMs)
                 ),
                 style = MaterialTheme.typography.bodySmall,
@@ -622,7 +624,7 @@ private fun ProfileSwitcherSheet(profiles: List<Profile>, onSelect: (Long) -> Un
 
 @Composable
 private fun profileSummary(profile: Profile): String = listOfNotNull(
-    profile.language?.let { languageName(it) } ?: stringResource(R.string.home_profile_any_language),
+    profile.language?.let { languageLabel(it) } ?: stringResource(R.string.home_profile_any_language),
     stringResource(R.string.home_profile_cleanup).takeIf { profile.llmEnabled }
 ).joinToString(" · ")
 

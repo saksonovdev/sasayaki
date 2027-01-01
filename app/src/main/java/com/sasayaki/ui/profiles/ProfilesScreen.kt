@@ -15,11 +15,11 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sasayaki.R
 import com.sasayaki.domain.model.Profile
-import com.sasayaki.domain.model.languageName
 import com.sasayaki.domain.provider.Provider
 import com.sasayaki.domain.provider.Purpose
 import com.sasayaki.domain.provider.Resolution
 import com.sasayaki.domain.provider.resolveEndpoint
+import com.sasayaki.ui.common.languageLabel
 import com.sasayaki.ui.common.profileLabel
 import com.sasayaki.ui.components.ItemIcon
 import com.sasayaki.ui.components.SegmentedGroup
@@ -108,7 +108,7 @@ fun ProfilesScreen(state: ProfilesUiState, onActivate: (Long) -> Unit, onOpenPro
 
 @Composable
 fun profileSummary(profile: Profile, providers: List<Provider>): List<String> {
-    val language = profile.language?.let { languageName(it) } ?: stringResource(R.string.profile_any_language)
+    val language = profile.language?.let { languageLabel(it) } ?: stringResource(R.string.profile_any_language)
     val cleanup = stringResource(if (profile.llmEnabled) R.string.profile_cleanup_on else R.string.profile_no_cleanup)
     val speech = when (val resolution = resolveEndpoint(providers, Purpose.SPEECH, profile.speechProviderId, profile.asrModel)) {
         is Resolution.Ready -> resolution.endpoint.model.substringAfterLast('/')

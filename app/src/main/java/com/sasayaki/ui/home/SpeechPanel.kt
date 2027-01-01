@@ -10,7 +10,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sasayaki.R
 import com.sasayaki.data.api.isOnDevice
-import com.sasayaki.domain.model.languageName
+import com.sasayaki.ui.common.languageLabel
 import java.io.IOException
 import java.net.Proxy
 import java.util.concurrent.TimeUnit
@@ -90,7 +90,7 @@ internal fun SpeechPanel(speech: SpeechInfo?) {
             )
         }
     }
-    val language = speech.language?.takeIf { it.isNotBlank() }?.let { languageName(it) } ?: stringResource(R.string.asr_auto)
+    val language = speech.language?.takeIf { it.isNotBlank() }?.let { languageLabel(it) } ?: stringResource(R.string.asr_auto)
     Text(
         listOf(
             stringResource(R.string.asr_provider_label, speech.name),

@@ -38,10 +38,11 @@ import com.sasayaki.domain.model.OutputStyle
 import com.sasayaki.domain.model.Profile
 import com.sasayaki.domain.model.RewriteMode
 import com.sasayaki.domain.model.SummarizeMode
-import com.sasayaki.domain.model.languageName
 import com.sasayaki.domain.provider.Provider
 import com.sasayaki.domain.provider.Purpose
 import com.sasayaki.domain.provider.suitableFor
+import com.sasayaki.ui.common.languageLabel
+import com.sasayaki.ui.common.profileLabel
 import com.sasayaki.ui.components.ConnectedChoice
 import com.sasayaki.ui.components.DestructiveDialog
 import com.sasayaki.ui.components.ItemIcon
@@ -103,7 +104,7 @@ fun ProfileEditorScreen(
     val cleanup = resolvedChoice(state.providers, Purpose.CLEANUP, profile.cleanupProviderId, profile.llmModel)
 
     SettingsPage(
-        title = profile.name.ifBlank { stringResource(R.string.profile_title_unnamed) },
+        title = profileLabel(profile.name).ifBlank { stringResource(R.string.profile_title_unnamed) },
         onBack = navigation.onBack,
         actions = {
             ProfileMenu(canDelete = state.profileCount > 1, onDuplicate = onDuplicate, onDelete = { confirmDelete = true })
@@ -145,7 +146,7 @@ fun ProfileEditorScreen(
                         NavigationItem(
                             shapes = shapes,
                             headline = stringResource(R.string.profile_language),
-                            supporting = profile.language?.let { languageName(it) } ?: stringResource(R.string.profile_language_detect),
+                            supporting = profile.language?.let { languageLabel(it) } ?: stringResource(R.string.profile_language_detect),
                             icon = SasayakiIcons.Translate,
                             onClick = { sheet = ProfileSheet.LANGUAGE }
                         )

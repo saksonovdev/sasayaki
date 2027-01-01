@@ -34,8 +34,9 @@ class HomeLayoutTest {
         val state = HomeUiState(
             loaded = true,
             speechProviderConfigured = true,
-            profiles = listOf(Profile(id = 1, name = "Default", isActive = true)),
-            today = DictationStats(12, 340, 120_000)
+            speech = SpeechInfo(1, "Whisper", "whisper-1", "ru", healthUrl = null),
+            profiles = listOf(Profile(id = 1, name = "Default", isActive = true, language = "ru")),
+            today = DictationStats(12, 12_400, 6_000_000)
         )
         compose.setContent {
             CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale = 1.5f)) {
@@ -58,7 +59,8 @@ class HomeLayoutTest {
             }
         }
 
-        for (text in listOf("SasayakiRU", "По умолчанию", "Задержка", "слов/мин")) {
+        compose.onNodeWithText("Язык: Русский", substring = true).assertIsDisplayed()
+        for (text in listOf("SasayakiRU", "По умолчанию", "12,4K", "Задержка", "слов/мин")) {
             val layouts = mutableListOf<TextLayoutResult>()
             compose.onNodeWithText(text, useUnmergedTree = true)
                 .assertIsDisplayed()

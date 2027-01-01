@@ -2,11 +2,16 @@ package com.sasayaki.service.voice
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.content.res.Resources
 import android.inputmethodservice.InputMethodService
 import android.view.View
 import android.view.inputmethod.EditorInfo
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sasayaki.data.preferences.PreferencesDataStore
@@ -14,6 +19,7 @@ import com.sasayaki.data.preferences.UserPreferences
 import com.sasayaki.data.repository.ProfileRepository
 import com.sasayaki.domain.model.AppContext
 import com.sasayaki.domain.provider.describeConnectionError
+import com.sasayaki.domain.transcription.dictationResources
 import com.sasayaki.service.HapticFeedback
 import com.sasayaki.service.bubble.BubbleActions
 import com.sasayaki.service.bubble.BubbleAppearance
@@ -50,6 +56,8 @@ class VoiceInputService : InputMethodService() {
     private val lifecycleOwner = OverlayLifecycleOwner()
     private lateinit var session: VoiceInputSession
     private var hapticFeedback: HapticFeedback? = null
+    private var panelResources by mutableStateOf<Resources?>(null)
+    private val strings: Resources get() = panelResources ?: resources
 
     // canSwitchBack turns false when no previous keyboard exists, for example after Sasayaki
     // was picked as the keyboard; recording then waits for a tap instead of starting on focus.
@@ -80,8 +88,8 @@ class VoiceInputService : InputMethodService() {
             cacheDir = cacheDir,
             onRecordingChanged = ::buzz,
             onText = ::insert,
-            getString = { resId -> getString(resId) },
-            describeError = { error -> describeConnectionError(error, resources) }
+            getString = { resId -> strings.getString(resId) },
+            describeError = { error -> describeConnectionError(error, strings) }
         )
     }
 
@@ -94,24 +102,26 @@ class VoiceInputService : InputMethodService() {
                 val levels = session.levels.collectAsStateWithLifecycle()
                 val prefs by preferences.collectAsStateWithLifecycle()
                 val profiles by profileRepository.profiles.collectAsStateWithLifecycle(emptyList())
-                VoiceInputPanel(
-                    state = state,
-                    levels = { levels.value },
-                    profiles = profiles,
-                    actions = BubbleActions(
-                        onStart = session::retry,
-                        onStop = session::stop,
-                        onCancel = ::cancelAndSwitchBack,
-                        onTogglePause = session::togglePause,
-                        onCancelProcessing = ::cancelAndSwitchBack,
-                        onRetry = session::retry,
-                        onDismissError = ::cancelAndSwitchBack
-                    ),
-                    appearance = BubbleAppearance(prefs.wallpaperColors, prefs.bubbleTranslucent, prefs.bubbleMonochrome),
-                    onSelectProfile = session::selectProfile,
-                    onSwitchKeyboard = ::cancelAndSwitchBack,
-                    keepScreenOnWhileRecording = prefs.keepScreenOnWhileRecording
-                )
+                CompositionLocalProvider(LocalResources provides strings) {
+                    VoiceInputPanel(
+                        state = state,
+                        levels = { levels.value },
+                        profiles = profiles,
+                        actions = BubbleActions(
+                            onStart = session::retry,
+                            onStop = session::stop,
+                            onCancel = ::cancelAndSwitchBack,
+                            onTogglePause = session::togglePause,
+                            onCancelProcessing = ::cancelAndSwitchBack,
+                            onRetry = session::retry,
+                            onDismissError = ::cancelAndSwitchBack
+                        ),
+                        appearance = BubbleAppearance(prefs.wallpaperColors, prefs.bubbleTranslucent, prefs.bubbleMonochrome),
+                        onSelectProfile = session::selectProfile,
+                        onSwitchKeyboard = ::cancelAndSwitchBack,
+                        keepScreenOnWhileRecording = prefs.keepScreenOnWhileRecording
+                    )
+                }
             }
         }
     }
@@ -119,6 +129,7 @@ class VoiceInputService : InputMethodService() {
     // The mic key expects dictation to start at once, so the panel opens recording.
     override fun onStartInputView(editorInfo: EditorInfo, restarting: Boolean) {
         super.onStartInputView(editorInfo, restarting)
+        panelResources = dictationResources()
         if (restarting) return
         val target = target(editorInfo)
         if (canSwitchBack) session.start(target) else session.prepare(target)
