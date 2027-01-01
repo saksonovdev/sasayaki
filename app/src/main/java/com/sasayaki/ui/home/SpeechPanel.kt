@@ -38,10 +38,12 @@ private val probeClient by lazy {
         .callTimeout(2, TimeUnit.SECONDS).retryOnConnectionFailure(false).build()
 }
 
-private enum class Health { CHECKING, ONLINE, LOADING, OFFLINE }
+internal enum class Health { CHECKING, ONLINE, LOADING, OFFLINE }
 
-private fun probe(url: String): Health = try {
-    probeClient.newCall(Request.Builder().url(url).build()).execute().use { response ->
+internal fun probeHealth(url: String): Health = try {
+    // Whisper closes idle connections before the next 15-second check. Each probe needs a fresh socket.
+    val request = Request.Builder().url(url).header("Connection", "close").build()
+    probeClient.newCall(request).execute().use { response ->
         when {
             response.code == 503 -> Health.LOADING
             response.isSuccessful && JSONObject(response.peekBody(1024).string()).optString("status") == "ok" -> Health.ONLINE
@@ -67,7 +69,7 @@ internal fun SpeechPanel(speech: SpeechInfo?) {
                 flow {
                     emit(Health.CHECKING)
                     while (true) {
-                        emit(probe(endpoint))
+                        emit(probeHealth(endpoint))
                         delay(15000L)
                     }
                 }.flowOn(Dispatchers.IO)

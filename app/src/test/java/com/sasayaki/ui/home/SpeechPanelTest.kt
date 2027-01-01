@@ -1,10 +1,39 @@
 package com.sasayaki.ui.home
 
+import android.app.Application
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.sun.net.httpserver.HttpServer
+import java.net.InetSocketAddress
+import java.util.concurrent.ConcurrentLinkedQueue
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
 
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [35], application = Application::class)
 class SpeechPanelTest {
+    @Test
+    fun `successive health checks do not reuse an idle Whisper connection`() {
+        val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        val clients = ConcurrentLinkedQueue<InetSocketAddress>()
+        server.createContext("/health") { exchange ->
+            clients.add(exchange.remoteAddress)
+            val body = """{"status":"ok"}""".toByteArray()
+            exchange.sendResponseHeaders(200, body.size.toLong())
+            exchange.responseBody.use { it.write(body) }
+        }
+        server.start()
+        try {
+            val url = "http://127.0.0.1:${server.address.port}/health"
+            repeat(2) { assertEquals(Health.ONLINE, probeHealth(url)) }
+            assertEquals(2, clients.distinct().size)
+        } finally {
+            server.stop(0)
+        }
+    }
+
     @Test
     fun `health checks use only the local server root and carry no credentials`() {
         assertEquals("http://127.0.0.1:18765/health", localHealthUrl("http://127.0.0.1:18765"))
