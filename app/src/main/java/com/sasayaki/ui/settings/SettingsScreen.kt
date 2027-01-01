@@ -28,7 +28,7 @@ import com.sasayaki.ui.components.SettingsPage
 import com.sasayaki.ui.components.segmentedItemColors
 import com.sasayaki.ui.theme.SasayakiIcons
 
-private const val SOURCE_URL = "https://github.com/pluja/sasayaki"
+private const val SOURCE_URL = "https://github.com/saksonovdev/sasayaki-ru"
 private const val RELEASES_URL = "$SOURCE_URL/releases"
 private const val ISSUES_URL = "$SOURCE_URL/issues"
 

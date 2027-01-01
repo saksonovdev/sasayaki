@@ -20,15 +20,9 @@ import androidx.compose.ui.unit.dp
 
 private const val MARK_VIEWPORT = 62.19f
 
-private class Stroke(val pathData: String, val width: Float, val alpha: Float)
-
-// SasayakiMark is the brush S with two sound arcs, cropped to its own bounds. The
-// launcher, monochrome and notification drawables are generated from the same paths.
+// SasayakiRU keeps the original brush S and adds a three-bar waveform.
+// Keep the launcher, monochrome and notification drawables in sync.
 val SasayakiMark: ImageVector by lazy {
-    val strokes = listOf(
-        Stroke("M45.31,23.15A15,15 0 0,1 45.31,41.62", width = 4.4f, alpha = 0.85f),
-        Stroke("M52.91,18.28A24,24 0 0,1 52.91,46.49", width = 4.4f, alpha = 0.5f)
-    )
     ImageVector.Builder(
         name = "SasayakiMark",
         defaultWidth = 24.dp,
@@ -68,15 +62,12 @@ val SasayakiMark: ImageVector by lazy {
             ).toNodes(),
             fill = SolidColor(Color.Black)
         )
-        strokes.forEach { stroke ->
-            addPath(
-                pathData = PathParser().parsePathString(stroke.pathData).toNodes(),
-                stroke = SolidColor(Color.Black),
-                strokeAlpha = stroke.alpha,
-                strokeLineWidth = stroke.width,
-                strokeLineCap = StrokeCap.Round
-            )
-        }
+        addPath(
+            pathData = PathParser().parsePathString("M41.5,26.38V38.38 M49.5,18.38V46.38 M57.5,27.38V37.38").toNodes(),
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = 4.8f,
+            strokeLineCap = StrokeCap.Round
+        )
     }.build()
 }
 

@@ -6,34 +6,30 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-// System families only: bundling or downloading fonts would cost APK size or a Play
-// Services dependency, and the serif/sans pairing carries the brand on its own.
-private val Editorial = FontFamily.Serif
-private val Utility = FontFamily.SansSerif
-
-private fun style(family: FontFamily, weight: FontWeight, size: Int, lineHeight: Int, tracking: Double) = TextStyle(
-    fontFamily = family,
+// Use the system sans family for both Cyrillic and Latin, including the wordmark.
+private fun style(weight: FontWeight, size: Int, lineHeight: Int, tracking: Double) = TextStyle(
+    fontFamily = FontFamily.SansSerif,
     fontWeight = weight,
     fontSize = size.sp,
     lineHeight = lineHeight.sp,
     letterSpacing = tracking.sp
 )
 
-private val displayLarge = style(Editorial, FontWeight.SemiBold, 56, 62, -0.5)
-private val displayMedium = style(Editorial, FontWeight.SemiBold, 44, 52, -0.25)
-private val displaySmall = style(Editorial, FontWeight.SemiBold, 36, 44, -0.2)
-private val headlineLarge = style(Editorial, FontWeight.SemiBold, 32, 40, -0.2)
-private val headlineMedium = style(Editorial, FontWeight.SemiBold, 28, 36, 0.0)
-private val headlineSmall = style(Editorial, FontWeight.SemiBold, 24, 32, 0.0)
-private val titleLarge = style(Editorial, FontWeight.Medium, 22, 28, 0.0)
-private val titleMedium = style(Utility, FontWeight.SemiBold, 16, 24, 0.1)
-private val titleSmall = style(Utility, FontWeight.SemiBold, 14, 20, 0.1)
-private val bodyLarge = style(Utility, FontWeight.Normal, 16, 24, 0.15)
-private val bodyMedium = style(Utility, FontWeight.Normal, 14, 20, 0.2)
-private val bodySmall = style(Utility, FontWeight.Normal, 12, 16, 0.3)
-private val labelLarge = style(Utility, FontWeight.Medium, 14, 20, 0.1)
-private val labelMedium = style(Utility, FontWeight.Medium, 12, 16, 0.4)
-private val labelSmall = style(Utility, FontWeight.Medium, 11, 16, 0.4)
+private val displayLarge = style(FontWeight.SemiBold, 56, 62, -0.7)
+private val displayMedium = style(FontWeight.SemiBold, 44, 52, -0.6)
+private val displaySmall = style(FontWeight.SemiBold, 36, 44, -0.5)
+private val headlineLarge = style(FontWeight.SemiBold, 32, 40, -0.5)
+private val headlineMedium = style(FontWeight.SemiBold, 28, 36, -0.4)
+private val headlineSmall = style(FontWeight.SemiBold, 24, 32, -0.2)
+private val titleLarge = style(FontWeight.Medium, 22, 28, 0.0)
+private val titleMedium = style(FontWeight.SemiBold, 16, 24, 0.1)
+private val titleSmall = style(FontWeight.SemiBold, 14, 20, 0.1)
+private val bodyLarge = style(FontWeight.Normal, 16, 24, 0.15)
+private val bodyMedium = style(FontWeight.Normal, 14, 20, 0.2)
+private val bodySmall = style(FontWeight.Normal, 12, 16, 0.3)
+private val labelLarge = style(FontWeight.Medium, 14, 20, 0.1)
+private val labelMedium = style(FontWeight.Medium, 12, 16, 0.4)
+private val labelSmall = style(FontWeight.Medium, 11, 16, 0.4)
 
 val SasayakiTypography = Typography(
     displayLarge = displayLarge,

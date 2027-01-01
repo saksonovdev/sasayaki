@@ -39,6 +39,7 @@ class HistoryGroupingTest {
         )
 
         assertEquals(listOf(DayLabel.Today, DayLabel.Yesterday), groups.take(2).map { it.label })
+        assertEquals(DayLabel.Date(today.minusDays(3)), groups.last().label)
         assertEquals(listOf(4L, 2L), groups.first().dictations.map { it.id })
         assertEquals(10, groups.first().totalWords)
         assertEquals(3, groups.size)

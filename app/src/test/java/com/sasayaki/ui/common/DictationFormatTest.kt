@@ -1,5 +1,6 @@
 package com.sasayaki.ui.common
 
+import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -52,9 +53,17 @@ class DictationFormatTest {
     }
 
     @Test
-    fun `large numbers are compacted`() {
-        assertEquals("9999", formatCompactNumber(9_999))
-        assertEquals("12.4K", formatCompactNumber(12_400))
-        assertEquals("1.5M", formatCompactNumber(1_500_000))
+    fun `compact numbers use a decimal point in US English`() {
+        assertEquals("9999", formatCompactNumber(9_999, Locale.US))
+        assertEquals("12.4K", formatCompactNumber(12_400, Locale.US))
+        assertEquals("1.5M", formatCompactNumber(1_500_000, Locale.US))
+    }
+
+    @Test
+    fun `compact numbers use a decimal comma in Russian`() {
+        val russian = Locale.forLanguageTag("ru-RU")
+        assertEquals("9999", formatCompactNumber(9_999, russian))
+        assertEquals("12,4K", formatCompactNumber(12_400, russian))
+        assertEquals("1,5M", formatCompactNumber(1_500_000, russian))
     }
 }

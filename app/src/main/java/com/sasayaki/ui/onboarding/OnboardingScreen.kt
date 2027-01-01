@@ -18,12 +18,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -144,6 +147,7 @@ fun OnboardingRoute(onFinished: () -> Unit, viewModel: OnboardingViewModel = hil
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun OnboardingScreen(
     step: OnboardingStep,
@@ -162,6 +166,7 @@ fun OnboardingScreen(
     )
 
     Scaffold(
+        modifier = Modifier.imePadding(),
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
         topBar = {
             if (step != OnboardingStep.WELCOME) {
@@ -184,12 +189,18 @@ fun OnboardingScreen(
                 }
             }
         },
-        bottomBar = { OnboardingBottomBar(step, providerForm, setup, actions) }
+        bottomBar = {
+            // Leave room for the focused server field while the keyboard is open.
+            if (step != OnboardingStep.PROVIDER || !WindowInsets.isImeVisible) {
+                OnboardingBottomBar(step, providerForm, setup, actions)
+            }
+        }
     ) { padding ->
         val forward = MaterialTheme.motionScheme.defaultEffectsSpec<IntOffset>()
         val fade = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
         AnimatedContent(
             targetState = step,
+            modifier = Modifier.padding(padding),
             transitionSpec = {
                 val direction = if (targetState.ordinal > initialState.ordinal) 1 else -1
                 (slideInHorizontally(forward) { it / 3 * direction } + fadeIn(fade)) togetherWith
@@ -199,12 +210,7 @@ fun OnboardingScreen(
         ) { current ->
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(
-                    start = Spacing.screenHorizontal,
-                    end = Spacing.screenHorizontal,
-                    top = padding.calculateTopPadding() + Spacing.l,
-                    bottom = padding.calculateBottomPadding() + Spacing.l
-                ),
+                contentPadding = PaddingValues(horizontal = Spacing.screenHorizontal, vertical = Spacing.l),
                 verticalArrangement = Arrangement.spacedBy(Spacing.l)
             ) {
                 when (current) {
@@ -226,7 +232,6 @@ private fun OnboardingBottomBar(step: OnboardingStep, providerForm: ProviderForm
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .navigationBarsPadding()
-            .imePadding()
             .padding(horizontal = Spacing.xl, vertical = Spacing.l),
         verticalArrangement = Arrangement.spacedBy(Spacing.xs),
         horizontalAlignment = Alignment.CenterHorizontally

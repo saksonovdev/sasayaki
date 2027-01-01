@@ -6,8 +6,6 @@ import com.sasayaki.ui.common.displaySourceApp
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 @Immutable
 data class DayGroup(val key: String, val label: DayLabel, val totalWords: Int, val dictations: List<DictationSummary>)
@@ -17,10 +15,8 @@ sealed interface DayLabel {
 
     data object Yesterday : DayLabel
 
-    data class Date(val formatted: String) : DayLabel
+    data class Date(val date: LocalDate) : DayLabel
 }
-
-private val dayFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)
 
 fun groupByDay(
     dictations: List<DictationSummary>,
@@ -53,5 +49,5 @@ private fun DictationSummary.matches(needle: String): Boolean = text.contains(ne
 private fun dayLabel(date: LocalDate, today: LocalDate): DayLabel = when (date) {
     today -> DayLabel.Today
     today.minusDays(1) -> DayLabel.Yesterday
-    else -> DayLabel.Date(dayFormatter.format(date))
+    else -> DayLabel.Date(date)
 }

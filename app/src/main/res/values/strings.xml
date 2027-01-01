@@ -2,20 +2,20 @@
 <resources>
 
     <!-- App and notifications -->
-    <string name="app_name">Sasayaki</string>
+    <string name="app_name">SasayakiRU</string>
     <string name="bubble_notification_channel">Dictation bubble</string>
     <string name="bubble_notification_channel_description">Shown while the bubble is ready, so Android keeps it running</string>
     <string name="bubble_notification_title">The bubble is ready</string>
     <string name="bubble_notification_text">It appears when your keyboard opens</string>
     <string name="bubble_notification_listening_title">Listening</string>
-    <string name="bubble_notification_listening_text">Sasayaki is recording what you say</string>
+    <string name="bubble_notification_listening_text">SasayakiRU is recording what you say</string>
     <string name="action_stop">Turn off</string>
-    <string name="tile_label">Dictation bubble</string>
+    <string name="tile_label">SasayakiRU bubble</string>
     <string name="tile_on">On</string>
     <string name="tile_off">Off</string>
-    <string name="accessibility_service_description">Sasayaki uses accessibility to type what you dictate into the field you are using in other apps. It reads that field to place the text at the cursor. It never types into password fields or apps it recognises as banking apps.</string>
+    <string name="accessibility_service_description">SasayakiRU uses accessibility to type what you dictate into the field you are using in other apps. It reads that field to place the text at the cursor. It never types into password fields or apps it recognises as banking apps.</string>
     <string name="clipboard_fallback_toast">Text copied to clipboard</string>
-    <string name="voice_input_label">Sasayaki voice input</string>
+    <string name="voice_input_label">SasayakiRU voice input</string>
 
     <!-- Shared actions -->
     <string name="action_cancel">Cancel</string>
@@ -45,7 +45,7 @@
     <string name="nav_profiles">Profiles</string>
     <string name="nav_settings">Settings</string>
 
-    <string name="home_wordmark" translatable="false">Sasayaki</string>
+    <string name="home_wordmark" translatable="false">SasayakiRU</string>
     <string name="home_setup_provider_title">Speech to text</string>
     <string name="home_setup_provider_description">Add the server that turns your voice into text.</string>
     <string name="home_setup_title">Setup</string>
@@ -112,15 +112,15 @@
     <string name="permission_overlay_name">Display over other apps</string>
     <string name="permission_overlay_description">Lets the bubble float above your keyboard.</string>
     <string name="permission_accessibility_name">Text insertion</string>
-    <string name="permission_accessibility_description">Types the result into the field you are using. Turn on Sasayaki under Accessibility.</string>
+    <string name="permission_accessibility_description">Types the result into the field you are using. Turn on SasayakiRU under Accessibility.</string>
     <string name="permission_microphone_name">Microphone</string>
     <string name="permission_microphone_description">Records your voice while you dictate.</string>
     <string name="permission_notifications_name">Notifications</string>
     <string name="permission_notifications_description">Shows that the bubble is on, with a button to turn it off.</string>
     <string name="permission_blocked_description">Android no longer asks. Allow it under Permissions in App info.</string>
 
-    <string name="setup_voice_input_title">Sasayaki voice input</string>
-    <string name="setup_voice_input_description">Lets your keyboard\'s mic key open Sasayaki. Turn it on in the list of keyboards.</string>
+    <string name="setup_voice_input_title">SasayakiRU voice input</string>
+    <string name="setup_voice_input_description">Turn it on in the keyboard list to open SasayakiRU from the mic key.</string>
     <string name="setup_optional">Optional</string>
     <string name="setup_restricted_title">Restricted setting</string>
     <string name="setup_restricted_intro">Android blocks this for apps installed from a file until you allow it. If the switch is greyed out:</string>
@@ -134,7 +134,7 @@
         <item quantity="one">Search %1$d model</item>
         <item quantity="other">Search %1$d models</item>
     </plurals>
-    <string name="component_model_custom_label">Or type a model name</string>
+    <string name="component_model_custom_label">Model name</string>
     <string name="component_model_use">Use</string>
 
     <!-- Bubble and keyboard panel -->
@@ -156,13 +156,13 @@
     <string name="bubble_no_speech">Didn\'t catch anything</string>
     <string name="bubble_profile_menu_title">Profile</string>
     <string name="bubble_turn_off">Turn off bubble</string>
-    <string name="bubble_toast_overlay_permission_required">Allow Sasayaki to display over other apps first.</string>
-    <string name="bubble_error_microphone_unavailable">Microphone unavailable. Reopen Sasayaki and try again.</string>
+    <string name="bubble_toast_overlay_permission_required">Allow SasayakiRU to display over other apps first.</string>
+    <string name="bubble_error_microphone_unavailable">Microphone unavailable. Reopen SasayakiRU and try again.</string>
     <string name="voice_no_speech">Didn\'t catch anything. Tap the mic to try again.</string>
     <string name="voice_typed">Typed. Tap the mic to add more.</string>
     <string name="voice_tap_to_dictate">Tap the mic to dictate</string>
     <string name="voice_back_to_keyboard">Back to keyboard</string>
-    <string name="voice_error_microphone_permission">Allow microphone access in Sasayaki first.</string>
+    <string name="voice_error_microphone_permission">Allow microphone access in SasayakiRU first.</string>
     <string name="voice_error_field_closed">The text field closed before the text arrived.</string>
 
     <!-- Onboarding and profiles -->
@@ -173,19 +173,19 @@
     <string name="onboarding_done">Done</string>
 
     <string name="onboarding_welcome_title">Speak, and it\'s typed.</string>
-    <string name="onboarding_welcome_body">Sasayaki turns your voice into text in any app, using speech models on servers you choose.</string>
+    <string name="onboarding_welcome_body">SasayakiRU inserts your words wherever the cursor is.</string>
     <string name="onboarding_point_apps_title">Works in every app</string>
     <string name="onboarding_point_apps_body">Dictate from a floating bubble or your keyboard\'s mic key.</string>
-    <string name="onboarding_point_servers_title">Your servers, your words</string>
-    <string name="onboarding_point_servers_body">Recordings go only to the servers you add.</string>
+    <string name="onboarding_point_servers_title">You choose the server</string>
+    <string name="onboarding_point_servers_body">Only the server you choose gets your audio. You can run Whisper on your phone.</string>
     <string name="onboarding_point_cleanup_title">Optional cleanup</string>
-    <string name="onboarding_point_cleanup_body">Add a chat model and Sasayaki drops filler words and applies your self-corrections.</string>
+    <string name="onboarding_point_cleanup_body">Add a chat model and SasayakiRU drops filler words and applies your self-corrections.</string>
 
-    <string name="onboarding_provider_title">Connect speech to text</string>
-    <string name="onboarding_provider_body">Add the server that turns your voice into text. Any OpenAI-compatible API works: your own or a hosted one.</string>
+    <string name="onboarding_provider_title">Dictation server</string>
+    <string name="onboarding_provider_body">Enter the address of Whisper on your phone or another OpenAI-compatible server.</string>
     <string name="onboarding_test_connection">Test connection</string>
-    <string name="onboarding_provider_needs_url">Enter your server address to continue.</string>
-    <string name="onboarding_provider_needs_model">Test the connection or pick a speech to text model to continue.</string>
+    <string name="onboarding_provider_needs_url">Enter your server address.</string>
+    <string name="onboarding_provider_needs_model">Test the connection or choose a speech to text model.</string>
     <string name="onboarding_cleanup_on">Cleanup is on: a chat model will tidy each dictation before it is typed.</string>
     <string name="onboarding_cleanup_optional">Cleanup is optional. It needs a chat model (an LLM) to remove filler words and fix self-corrections. Pick one under Cleanup above, or add it later in Settings.</string>
 
@@ -195,13 +195,13 @@
     <string name="onboarding_method_bubble_body">Appears whenever a keyboard opens, in any app. Tap it to dictate into the field you are in.</string>
     <string name="onboarding_method_bubble_needs">Needs: display over other apps, and accessibility access to type the text.</string>
     <string name="onboarding_method_keyboard_title">Keyboard mic key</string>
-    <string name="onboarding_method_keyboard_body">Keyboards like HeliBoard and FlorisBoard open Sasayaki from their mic key, right in the keyboard area.</string>
+    <string name="onboarding_method_keyboard_body">Keyboards like HeliBoard and FlorisBoard open SasayakiRU from their mic key, right in the keyboard area.</string>
     <string name="onboarding_method_keyboard_needs">Needs: only the microphone.</string>
 
-    <string name="onboarding_permissions_bubble_title">Let Sasayaki listen and type</string>
+    <string name="onboarding_permissions_bubble_title">Let SasayakiRU listen and type</string>
     <string name="onboarding_permissions_bubble_body">These let the bubble record when you tap it and type the result where you are.</string>
     <string name="onboarding_permissions_keyboard_title">Connect your keyboard</string>
-    <string name="onboarding_permissions_keyboard_body">Allow the microphone, then turn on Sasayaki voice input so your keyboard\'s mic key can open it.</string>
+    <string name="onboarding_permissions_keyboard_body">Allow the microphone, then turn on SasayakiRU voice input so your keyboard\'s mic key can open it.</string>
 
     <string name="onboarding_try_title">Try it</string>
     <string name="onboarding_try_not_ready">Finish the previous step to start dictating. You can also do it later from Home.</string>
@@ -335,8 +335,8 @@
     <string name="settings_bubble_on">On. Appears when your keyboard opens.</string>
     <string name="settings_bubble_off">Off</string>
     <string name="settings_keyboard_mic">Keyboard mic key</string>
-    <string name="settings_keyboard_mic_on">On. Your keyboard\'s mic key opens Sasayaki.</string>
-    <string name="settings_keyboard_mic_off">Turn on Sasayaki voice input in Android settings</string>
+    <string name="settings_keyboard_mic_on">On. Your keyboard\'s mic key opens SasayakiRU.</string>
+    <string name="settings_keyboard_mic_off">Turn on SasayakiRU voice input in Android settings</string>
     <string name="settings_recording_summary">Stops after %1$.1f s of silence</string>
     <string name="settings_text">Text</string>
     <string name="settings_vocabulary_empty">Names and terms to spell right</string>
@@ -354,7 +354,7 @@
     <string name="settings_apps_summary_profiles">Remembers each app\'s profile</string>
     <string name="settings_apps_summary_skip_ai">Skips cleanup in AI chats</string>
     <string name="settings_apps_summary_default">Same everywhere</string>
-    <string name="settings_app_section">Sasayaki</string>
+    <string name="settings_app_section">SasayakiRU</string>
     <string name="settings_permissions_all_set">All set</string>
     <plurals name="settings_permissions_missing">
         <item quantity="one">%d needs your attention</item>
@@ -369,12 +369,12 @@
     <string name="settings_wallpaper_colors_on">wallpaper colors</string>
     <string name="settings_about">About</string>
     <string name="settings_whats_new">What\'s new</string>
-    <string name="settings_whats_new_summary">Release notes for every version</string>
+    <string name="settings_whats_new_summary">SasayakiRU releases on GitHub</string>
     <string name="settings_report_problem">Report a problem</string>
     <string name="settings_report_problem_summary">Open an issue on GitHub</string>
     <string name="settings_source_code">Source code</string>
     <string name="settings_source_code_summary">Free software under the GPL-3.0</string>
-    <string name="settings_licenses_summary">The libraries Sasayaki is built with</string>
+    <string name="settings_licenses_summary">SasayakiRU and its open-source libraries</string>
     <string name="settings_version">Version</string>
     <string name="settings_theme_system_summary">System theme</string>
 
@@ -391,7 +391,7 @@
     <string name="settings_silence_seconds">%1$.1f s</string>
 
     <string name="settings_apps">Apps</string>
-    <string name="settings_apps_intro">Sasayaki can adapt to the app you are dictating into.</string>
+    <string name="settings_apps_intro">SasayakiRU can adapt to the app you are dictating into.</string>
     <string name="settings_apps_profiles">Profiles</string>
     <string name="settings_remember_profile">Remember profile per app</string>
     <string name="settings_remember_profile_summary">Switch to the profile you last picked from the bubble in each app</string>
@@ -439,7 +439,7 @@
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
     <string name="settings_wallpaper_colors">Wallpaper colors</string>
-    <string name="settings_wallpaper_colors_summary">Match your wallpaper instead of Sasayaki green</string>
+    <string name="settings_wallpaper_colors_summary">Use your wallpaper colours in SasayakiRU</string>
 
     <string name="settings_bubble">Bubble</string>
     <string name="settings_bubble_intro">A floating button that appears whenever your keyboard opens. Tap it to dictate into any app.</string>
@@ -467,10 +467,10 @@
     <string name="settings_bubble_preview_profile">Chat</string>
 
     <string name="settings_permissions">Permissions</string>
-    <string name="settings_permissions_intro">Sasayaki needs these to listen when you ask and type the result where you are.</string>
+    <string name="settings_permissions_intro">SasayakiRU needs these to listen when you ask and type the result where you are.</string>
 
     <string name="provider_list_title">Providers</string>
-    <string name="provider_list_intro">The servers Sasayaki talks to. Each can offer a speech to text model, a cleanup model, or both.</string>
+    <string name="provider_list_intro">The servers SasayakiRU talks to. Each can offer a speech to text model, a cleanup model, or both.</string>
     <string name="provider_list_empty_title">No providers yet</string>
     <string name="provider_list_empty_body">Add the server that turns your voice into text.</string>
     <string name="provider_uses_speech">Speech · %1$s</string>
@@ -589,12 +589,12 @@
     <string name="backup_exported">Settings exported</string>
     <string name="backup_imported">Settings imported</string>
     <string name="backup_file_unreadable">Couldn\'t open that file. Try another location.</string>
-    <string name="backup_not_settings_file">That file isn\'t a Sasayaki settings file.</string>
-    <string name="backup_newer_version">This file is from a newer Sasayaki. Update the app first.</string>
+    <string name="backup_not_settings_file">That file isn\'t a SasayakiRU settings file.</string>
+    <string name="backup_newer_version">This file is from a newer version of SasayakiRU. Update the app first.</string>
     <string name="backup_damaged">That settings file is damaged, so nothing was changed.</string>
 
-    <string name="licenses_title">Open-source licenses</string>
-    <string name="licenses_intro">Sasayaki is free software under the GPL-3.0, built on these open-source projects.</string>
+    <string name="licenses_title">Licenses</string>
+    <string name="licenses_intro">SasayakiRU is an unofficial fork of Sasayaki by pluja, licensed under the GPL-3.0. It uses these open-source projects.</string>
     <string name="licenses_apache_2">Apache License 2.0</string>
     <string name="backup_restore_interrupted">The import stopped partway. Check your providers and profiles, or import the file again.</string>
     <string name="backup_failed">Something went wrong, so nothing was changed.</string>

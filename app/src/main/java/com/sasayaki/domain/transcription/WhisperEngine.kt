@@ -2,12 +2,14 @@ package com.sasayaki.domain.transcription
 
 import com.sasayaki.data.api.ApiClientFactory
 import com.sasayaki.data.api.AsrApiService
+import com.sasayaki.data.api.isOnDevice
 import com.sasayaki.domain.provider.Endpoint
 import java.io.File
 import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.asRequestBody
@@ -51,7 +53,8 @@ class WhisperEngine @Inject constructor(private val apiClientFactory: ApiClientF
         val REFUSED_PROMPT_CODES = setOf(400, 422)
     }
 
-    override fun isAvailable(): Boolean = networkMonitor.isOnline.value
+    override fun isAvailable(endpoint: Endpoint): Boolean =
+        networkMonitor.isOnline.value || endpoint.baseUrl.trim().toHttpUrlOrNull()?.isOnDevice == true
 }
 
 class MissingTranscriptException : IOException("The speech server answered without a transcript.")

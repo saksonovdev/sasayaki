@@ -15,14 +15,18 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Icon
@@ -36,6 +40,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedListItem
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -43,6 +48,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -56,7 +62,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -71,13 +79,14 @@ import com.sasayaki.data.db.entity.DictationStats
 import com.sasayaki.data.db.entity.DictationSummary
 import com.sasayaki.domain.model.DictationStatus
 import com.sasayaki.domain.model.Profile
-import com.sasayaki.domain.model.languageName
 import com.sasayaki.domain.transcription.lastAsrTiming
 import com.sasayaki.ui.common.BUBBLE_KEYS
 import com.sasayaki.ui.common.SetupItem
 import com.sasayaki.ui.common.copyText
+import com.sasayaki.ui.common.dictationTime
 import com.sasayaki.ui.common.displaySourceApp
 import com.sasayaki.ui.common.formatCompactNumber
+import com.sasayaki.ui.common.languageLabel
 import com.sasayaki.ui.common.profileLabel
 import com.sasayaki.ui.common.rememberPermissionItems
 import com.sasayaki.ui.common.rememberRestrictedSettingsLikely
@@ -91,10 +100,6 @@ import com.sasayaki.ui.components.segmentedItemColors
 import com.sasayaki.ui.theme.SasayakiIcons
 import com.sasayaki.ui.theme.SasayakiTheme
 import com.sasayaki.ui.theme.Spacing
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import kotlinx.coroutines.launch
 
 @Composable
@@ -243,16 +248,18 @@ fun HomeScreen(
 
 @Composable
 private fun HomeHeader(activeProfile: Profile?, onOpenProfiles: () -> Unit) {
-    Row(
+    FlowRow(
         modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
+        itemVerticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Text(
             text = stringResource(R.string.home_wordmark),
-            style = MaterialTheme.typography.headlineMediumEmphasized,
+            style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(start = Spacing.xs)
+            autoSize = TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = 28.sp),
+            maxLines = 1,
+            modifier = Modifier.padding(start = Spacing.xs, end = Spacing.s)
         )
         if (activeProfile != null) {
             AssistChip(
@@ -429,25 +436,29 @@ private fun BubbleOrb(active: Boolean) {
 
 @Composable
 private fun TodaySection(today: DictationStats, lifetime: DictationStats, speech: SpeechInfo?) {
+    val locale = LocalConfiguration.current.locales[0]
     val timing by lastAsrTiming.collectAsStateWithLifecycle()
-    val latency = timing?.takeIf { it.providerId == speech?.id && it.model == speech?.model }
+    val latency = timing?.takeIf { it.providerId == speech?.id && it.model == speech.model }
     Column {
         SectionLabel(stringResource(R.string.home_today))
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            // Allow six em for the longest label before wrapping tiles to the next row.
+            val labelWidth = with(LocalDensity.current) { 10.sp.toDp() * 6 }
+            val tile = Modifier.weight(1f).widthIn(min = labelWidth + Spacing.m * 2)
             StatTile(
-                value = formatCompactNumber(today.wordCount),
+                value = formatCompactNumber(today.wordCount, locale),
                 label = pluralStringResource(R.plurals.stat_word_label, today.wordCount),
-                modifier = Modifier.weight(1f)
+                modifier = tile
             )
             StatTile(
                 value = latency?.let { stringResource(R.string.asr_seconds, it.ms / 1000.0) } ?: "—",
                 label = stringResource(R.string.asr_latency),
-                modifier = Modifier.weight(1f)
+                modifier = tile
             )
             StatTile(
                 value = wordsPerMinute(today.wordCount, today.durationMs)?.toString() ?: "–",
                 label = stringResource(R.string.home_stat_pace_label),
-                modifier = Modifier.weight(1f)
+                modifier = tile
             )
         }
         if (lifetime.count > 0) {
@@ -455,7 +466,7 @@ private fun TodaySection(today: DictationStats, lifetime: DictationStats, speech
                 text = pluralStringResource(
                     R.plurals.home_all_time_summary,
                     lifetime.wordCount,
-                    formatCompactNumber(lifetime.wordCount),
+                    formatCompactNumber(lifetime.wordCount, locale),
                     spokenDuration(lifetime.durationMs)
                 ),
                 style = MaterialTheme.typography.bodySmall,
@@ -511,9 +522,9 @@ private fun RecentSection(
     onCopy: (DictationSummary) -> Unit
 ) {
     Column {
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
+            itemVerticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             SectionLabel(stringResource(R.string.home_recent), modifier = Modifier.padding(top = Spacing.s))
@@ -539,14 +550,10 @@ private fun RecentSection(
     }
 }
 
-private val timeFormatter = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
-
 @Composable
 private fun RecentItem(dictation: DictationSummary, shapes: ListItemShapes, onOpen: () -> Unit, onCopy: (DictationSummary) -> Unit) {
     val failed = dictation.status == DictationStatus.FAILURE.name
-    val time = remember(dictation.timestamp) {
-        timeFormatter.format(Instant.ofEpochMilli(dictation.timestamp).atZone(ZoneId.systemDefault()))
-    }
+    val time = dictationTime(dictation.timestamp)
     val meta = listOfNotNull(time, displaySourceApp(dictation.sourceApp, dictation.sourceAppPackage)).joinToString(" · ")
 
     SegmentedListItem(
@@ -579,9 +586,18 @@ private fun RecentItem(dictation: DictationSummary, shapes: ListItemShapes, onOp
 
 @Composable
 private fun ProfileSwitcherSheet(profiles: List<Profile>, onSelect: (Long) -> Unit, onManage: () -> Unit, onDismiss: () -> Unit) {
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
+        ),
+        containerColor = MaterialTheme.colorScheme.surfaceContainer
+    ) {
         Column(
-            modifier = Modifier.padding(start = Spacing.l, end = Spacing.l, bottom = Spacing.xl),
+            modifier = Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(start = Spacing.l, end = Spacing.l, bottom = Spacing.xl),
             verticalArrangement = Arrangement.spacedBy(Spacing.m)
         ) {
             Text(
@@ -614,7 +630,7 @@ private fun ProfileSwitcherSheet(profiles: List<Profile>, onSelect: (Long) -> Un
 
 @Composable
 private fun profileSummary(profile: Profile): String = listOfNotNull(
-    profile.language?.let { languageName(it) } ?: stringResource(R.string.home_profile_any_language),
+    profile.language?.let { languageLabel(it) } ?: stringResource(R.string.home_profile_any_language),
     stringResource(R.string.home_profile_cleanup).takeIf { profile.llmEnabled }
 ).joinToString(" · ")
 

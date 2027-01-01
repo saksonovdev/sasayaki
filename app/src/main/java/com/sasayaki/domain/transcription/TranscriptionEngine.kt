@@ -5,5 +5,5 @@ import java.io.File
 
 interface TranscriptionEngine {
     suspend fun transcribe(audioFile: File, endpoint: Endpoint, language: String?, prompt: String?): Result<String>
-    fun isAvailable(): Boolean
+    fun isAvailable(endpoint: Endpoint): Boolean
 }

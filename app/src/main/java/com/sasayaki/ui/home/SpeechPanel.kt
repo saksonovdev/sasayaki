@@ -9,7 +9,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sasayaki.R
-import com.sasayaki.domain.model.languageName
+import com.sasayaki.data.api.isOnDevice
+import com.sasayaki.ui.common.languageLabel
 import java.io.IOException
 import java.net.Proxy
 import java.util.concurrent.TimeUnit
@@ -27,7 +28,7 @@ data class SpeechInfo(val id: Long, val name: String, val model: String, val lan
 
 internal fun localHealthUrl(base: String): String? {
     val url = base.trim().toHttpUrlOrNull() ?: return null
-    if (url.host !in setOf("127.0.0.1", "localhost", "::1") || url.port != 18765 || url.scheme != "http") return null
+    if (!url.isOnDevice || url.port != 18765 || url.scheme != "http") return null
     if (url.encodedPath.trimEnd('/') !in setOf("", "/v1")) return null
     return url.newBuilder().username("").password("").query(null).fragment(null).encodedPath("/health").build().toString()
 }
@@ -37,10 +38,12 @@ private val probeClient by lazy {
         .callTimeout(2, TimeUnit.SECONDS).retryOnConnectionFailure(false).build()
 }
 
-private enum class Health { CHECKING, ONLINE, LOADING, OFFLINE }
+internal enum class Health { CHECKING, ONLINE, LOADING, OFFLINE }
 
-private fun probe(url: String): Health = try {
-    probeClient.newCall(Request.Builder().url(url).build()).execute().use { response ->
+internal fun probeHealth(url: String): Health = try {
+    // Whisper closes idle connections before the next 15-second check. Each probe needs a fresh socket.
+    val request = Request.Builder().url(url).header("Connection", "close").build()
+    probeClient.newCall(request).execute().use { response ->
         when {
             response.code == 503 -> Health.LOADING
             response.isSuccessful && JSONObject(response.peekBody(1024).string()).optString("status") == "ok" -> Health.ONLINE
@@ -66,7 +69,7 @@ internal fun SpeechPanel(speech: SpeechInfo?) {
                 flow {
                     emit(Health.CHECKING)
                     while (true) {
-                        emit(probe(endpoint))
+                        emit(probeHealth(endpoint))
                         delay(15000L)
                     }
                 }.flowOn(Dispatchers.IO)
@@ -89,7 +92,7 @@ internal fun SpeechPanel(speech: SpeechInfo?) {
             )
         }
     }
-    val language = speech.language?.takeIf { it.isNotBlank() }?.let { languageName(it) } ?: stringResource(R.string.asr_auto)
+    val language = speech.language?.takeIf { it.isNotBlank() }?.let { languageLabel(it) } ?: stringResource(R.string.asr_auto)
     Text(
         listOf(
             stringResource(R.string.asr_provider_label, speech.name),

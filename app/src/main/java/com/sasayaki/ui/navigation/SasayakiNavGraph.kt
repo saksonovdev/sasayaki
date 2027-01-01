@@ -6,6 +6,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -16,6 +17,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -42,6 +45,7 @@ import com.sasayaki.ui.settings.ReplacementRulesRoute
 import com.sasayaki.ui.settings.SettingsDestinations
 import com.sasayaki.ui.settings.SettingsRoute
 import com.sasayaki.ui.settings.VocabularyRoute
+import com.sasayaki.ui.theme.Spacing
 
 @Composable
 fun SasayakiNavGraph(startDestination: Any) {
@@ -71,7 +75,15 @@ fun SasayakiNavGraph(startDestination: Any) {
                                     contentDescription = null
                                 )
                             },
-                            label = { Text(stringResource(destination.labelRes)) }
+                            label = {
+                                Text(
+                                    text = stringResource(destination.labelRes),
+                                    modifier = Modifier.padding(horizontal = Spacing.xs),
+                                    autoSize = TextAutoSize.StepBased(minFontSize = 6.sp, maxFontSize = 12.sp),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
                         )
                     }
                 }

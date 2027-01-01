@@ -38,6 +38,8 @@ class TranscriptionManager @Inject constructor(
     private val profileRepository: ProfileRepository,
     private val providerRepository: ProviderRepository
 ) {
+    private val strings get() = context.dictationResources()
+
     /** transcribe fails only with [DictationFailure]. */
     suspend fun transcribe(
         audioFile: File,
@@ -60,9 +62,9 @@ class TranscriptionManager @Inject constructor(
     /** retry fails only with [DictationFailure]. */
     suspend fun retry(dictationId: Long, onPostProcessing: (() -> Unit)? = null): Result<String> {
         val entry = historyRepository.entry(dictationId)
-            ?: return unretriable(context.getString(R.string.error_history_entry_missing))
+            ?: return unretriable(strings.getString(R.string.error_history_entry_missing))
         val audioFile = entry.audioPath?.let(::File)?.takeIf { it.exists() }
-            ?: return unretriable(context.getString(R.string.error_audio_missing))
+            ?: return unretriable(strings.getString(R.string.error_audio_missing))
         val profile = entry.profileId?.let { profileRepository.getProfile(it) }
             ?: profileRepository.getActiveProfile()
         val dictation = DictationRecord(
@@ -81,14 +83,14 @@ class TranscriptionManager @Inject constructor(
         val endpoint = when (val speech = providerRepository.resolve(profile, Purpose.SPEECH)) {
             is Resolution.Ready -> speech.endpoint
 
-            Resolution.NoProvider -> return fail(dictation, Exception(context.getString(R.string.error_speech_not_set_up)))
+            Resolution.NoProvider -> return fail(dictation, Exception(strings.getString(R.string.error_speech_not_set_up)))
 
             is Resolution.NoModel -> return fail(
                 dictation,
-                Exception(context.getString(R.string.error_speech_model_missing, speech.provider.name))
+                Exception(strings.getString(R.string.error_speech_model_missing, speech.provider.name))
             )
         }
-        if (!engine.isAvailable()) return fail(dictation, Exception(context.getString(R.string.error_offline)))
+        if (!engine.isAvailable(endpoint)) return fail(dictation, Exception(strings.getString(R.string.error_offline)))
 
         Log.d(TAG, "Sending ${dictation.audio.length()} bytes for transcription (model=${endpoint.model})")
         val rawText = engine.transcribe(dictation.audio, endpoint, profile.language, speechPrompt(prefs.vocabulary))
@@ -109,7 +111,7 @@ class TranscriptionManager @Inject constructor(
 
     private suspend fun fail(dictation: DictationRecord, error: Throwable): Result<String> {
         Log.e(TAG, "Dictation failed", error)
-        val retryEntryId = historyRepository.recordFailure(dictation, describeConnectionError(error, context.resources))
+        val retryEntryId = historyRepository.recordFailure(dictation, describeConnectionError(error, strings))
         return Result.failure(DictationFailure(error, retryEntryId))
     }
 
