@@ -296,22 +296,27 @@ fun SettingsSnapshot.appProfilesFor(profileIds: Map<Long, Long>): Map<String, Lo
 
 /**
  * carriedApiKeys keeps the key of each [previous] provider for the restored provider on the same
- * server, since settings files never hold keys. Two accounts on one server are told apart by name;
- * a server match alone only counts when one previous provider there had a key. [restored] maps
- * new provider ids to the providers saved under them.
+ * server, since settings files never hold keys. A server match alone is enough for a rename
+ * only if both sides have a single provider there. Otherwise names must match uniquely:
+ * an authenticated provider and local Whisper can share an address.
  */
 fun carriedApiKeys(previous: List<Provider>, restored: Map<Long, Provider>): Map<Long, String> {
-    val withKeys = previous.filter { it.apiKey.isNotBlank() }
-    val byServerAndName = withKeys.associateBy { serverKey(it.baseUrl) to it.name.trim() }
-    val byServer = withKeys.groupBy { serverKey(it.baseUrl) }
-    // Local Whisper can deliberately share an address with a separate, authenticated provider.
-    val keyless = previous.filter { it.apiKey.isBlank() }.mapTo(mutableSetOf()) { serverKey(it.baseUrl) to it.name.trim() }
-    return restored.mapNotNull { (id, provider) ->
-        val server = serverKey(provider.baseUrl)
-        val identity = server to provider.name.trim()
-        val match = byServerAndName[identity] ?: byServer[server]?.singleOrNull()?.takeUnless { identity in keyless }
-        match?.let { id to it.apiKey }
-    }.toMap()
+    val previousByServer = previous.groupBy { serverKey(it.baseUrl) }
+    val restoredByServer = restored.entries.groupBy { serverKey(it.value.baseUrl) }
+    return buildMap {
+        for ((server, targets) in restoredByServer) {
+            val sources = previousByServer[server] ?: continue
+            val needsName = sources.size > 1 || targets.size > 1
+            fun account(provider: Provider) = if (needsName) provider.name.trim() else ""
+
+            val byName = sources.groupBy(::account)
+            for ((name, matches) in targets.groupBy { account(it.value) }) {
+                val id = matches.singleOrNull()?.key ?: continue
+                val key = byName[name]?.singleOrNull()?.apiKey ?: continue
+                if (key.isNotBlank()) put(id, key)
+            }
+        }
+    }
 }
 
 private fun serverKey(url: String): String =

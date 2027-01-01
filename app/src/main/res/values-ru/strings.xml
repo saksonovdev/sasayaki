@@ -475,7 +475,7 @@
     <string name="provider_delete_unnamed_title">Удалить этого провайдера?</string>
     <string name="provider_delete_text">Профили переключатся на другого провайдера. Ключ API будет удалён с устройства.</string>
     <string name="provider_server_address">Адрес сервера</string>
-    <string name="provider_unencrypted">Соединение не зашифровано. Используйте его только в доверенной сети.</string>
+    <string name="provider_unencrypted">Без шифрования. Только для доверенной сети.</string>
     <string name="provider_server_address_hint">https:// или http:// для сервера в локальной сети.</string>
     <string name="provider_api_key">Ключ API</string>
     <string name="provider_api_key_hint">Оставьте поле пустым, если сервер не требует ключа.</string>
@@ -581,7 +581,7 @@
     <string name="backup_import">Импорт настроек</string>
     <string name="backup_import_summary">Заменить текущие настройки данными из файла</string>
     <string name="backup_import_confirm_title">Заменить настройки?</string>
-    <string name="backup_import_confirm_text">Провайдеры, профили, правила, инструкции, словарь и настройки будут заменены данными из файла. История сохранится. В файле нет ключей API. Ключ сохранится только для провайдера с уже известным адресом сервера.</string>
+    <string name="backup_import_confirm_text">Данные из файла заменят настройки, провайдеров, профили, правила, инструкции и словарь. История сохранится.\n\nВ файле нет ключей API. Для сохранения ключа должен совпасть адрес сервера. Если его используют несколько провайдеров, должно совпасть и уникальное название.</string>
     <string name="backup_replace">Заменить</string>
     <string name="backup_exported">Настройки экспортированы</string>
     <string name="backup_imported">Настройки импортированы</string>

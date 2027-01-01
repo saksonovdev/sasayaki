@@ -158,6 +158,27 @@ class SettingsBackupCodecTest {
         val preset = Provider(2, "Whisper (Termux) 2", "http://127.0.0.1:18765", speechModel = "whisper-1")
         val restored = mapOf(10L to secured.copy(apiKey = ""), 11L to preset)
         assertEquals(mapOf(10L to "test-key"), carriedApiKeys(listOf(secured, preset), restored))
+        // The user may be importing specifically to recover a deleted preset.
+        assertEquals(mapOf(10L to "test-key"), carriedApiKeys(listOf(secured), restored))
+        assertEquals(emptyMap<Long, String>(), carriedApiKeys(listOf(secured, preset), mapOf(11L to preset)))
+    }
+
+    @Test
+    fun `a renamed provider inherits the key when it is the only one at that address on both sides`() {
+        val original = providers.first()
+        val renamed = original.copy(name = "Renamed", apiKey = "")
+        assertEquals(mapOf(10L to original.apiKey), carriedApiKeys(providers, mapOf(10L to renamed)))
+    }
+
+    @Test
+    fun `ambiguous provider names never select a key by list order or copy it twice`() {
+        val original = providers.first()
+        val noKey = original.copy(id = 8, apiKey = "")
+        val both = listOf(original, noKey)
+        val target = mapOf(10L to noKey)
+        assertTrue(carriedApiKeys(both, target).isEmpty())
+        assertTrue(carriedApiKeys(both.reversed(), target).isEmpty())
+        assertTrue(carriedApiKeys(listOf(original), target + (11L to noKey.copy(id = 9))).isEmpty())
     }
 
     @Test

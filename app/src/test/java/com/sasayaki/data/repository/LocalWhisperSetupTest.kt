@@ -113,6 +113,25 @@ class LocalWhisperSetupTest {
     }
 
     @Test
+    fun `prefer the selected compatible provider and review its replacement even when names match`() = runBlocking {
+        val selected = local.copy(id = 3)
+        db.providerDao().insert(local)
+        db.providerDao().insert(selected)
+        db.profileDao().update(active.copy(speechProviderId = selected.id))
+        val original = checkNotNull(setup())
+        assertEquals(selected.id, original.existingProviderId)
+
+        db.providerDao().delete(selected.id)
+        val changed = checkNotNull(setup(original))
+        assertEquals(local.id, changed.existingProviderId)
+        assertEquals(original.providerName, changed.providerName)
+        assertNull(db.profileDao().getActiveProfile()?.speechProviderId)
+        assertNull(setup(changed))
+        assertEquals(local.id, db.profileDao().getActiveProfile()?.speechProviderId)
+        assertEquals(2, db.providerDao().count())
+    }
+
+    @Test
     fun `a key added after review or a different model requires consent to create a separate entry`() = runBlocking {
         db.providerDao().insert(local)
         val different = local.copy(id = 3, name = "Other model", speechModel = "special")

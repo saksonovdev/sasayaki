@@ -488,7 +488,7 @@
     <string name="provider_delete_unnamed_title">Delete this provider?</string>
     <string name="provider_delete_text">Profiles that use it switch to another provider. The API key is erased from this device.</string>
     <string name="provider_server_address">Server address</string>
-    <string name="provider_unencrypted">Not encrypted. Use it only on a network you trust.</string>
+    <string name="provider_unencrypted">Not encrypted. Use only on trusted networks.</string>
     <string name="provider_server_address_hint">https://, or http:// for a server on your local network.</string>
     <string name="provider_api_key">API key</string>
     <string name="provider_api_key_hint">Leave empty if your server doesn\'t use one.</string>
@@ -586,7 +586,7 @@
     <string name="backup_import">Import settings</string>
     <string name="backup_import_summary">Replace your settings with the ones in a file</string>
     <string name="backup_import_confirm_title">Replace your settings?</string>
-    <string name="backup_import_confirm_text">Your providers, profiles, rules, cleanup instructions, vocabulary and settings are replaced by the ones in the file. History stays. Files hold no API keys, so a key is kept only for a provider whose server address you already have.</string>
+    <string name="backup_import_confirm_text">The file will replace your settings, providers, profiles, rules, cleanup instructions and vocabulary. History stays.\n\nThe file contains no API keys. To keep a key, the server address must match. If several providers share it, the name must also match exactly one provider.</string>
     <string name="backup_replace">Replace</string>
     <string name="backup_exported">Settings exported</string>
     <string name="backup_imported">Settings imported</string>

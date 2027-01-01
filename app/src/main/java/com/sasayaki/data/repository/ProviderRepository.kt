@@ -77,23 +77,23 @@ class ProviderRepository @Inject constructor(
 
     suspend fun get(id: Long): Provider? = withContext(Dispatchers.IO) { providerDao.getById(id)?.toDomain() }
 
-    // A manual save writes the row and its key to different stores. Don't reuse it in between.
+    // Saving and restoring write a provider and its key to different stores. Don't reuse it in between.
     private val writes = Mutex()
 
-    private suspend fun <T> write(block: suspend () -> T): T = withContext(Dispatchers.IO) { writes.withLock { block() } }
+    internal suspend fun <T> withProviderWriteLock(block: suspend () -> T): T = withContext(Dispatchers.IO) { writes.withLock { block() } }
 
-    internal suspend fun configureLocalWhisper(confirmed: LocalWhisperPlan?): LocalWhisperPlan? = write {
+    internal suspend fun configureLocalWhisper(confirmed: LocalWhisperPlan?): LocalWhisperPlan? = withProviderWriteLock {
         database.configureLocalWhisper(confirmed) { secureStore.getProviderApiKey(it).isNotEmpty() }
     }
 
     /** save returns the provider's id, or 0 when it no longer exists. */
-    suspend fun save(provider: Provider, forOnboarding: Boolean = false): Long = write {
+    suspend fun save(provider: Provider, forOnboarding: Boolean = false): Long = withProviderWriteLock {
         val id = database.saveManualProvider(provider.toEntity(), forOnboarding)
         if (id != 0L) secureStore.setProviderApiKey(id, provider.apiKey.trim())
         id
     }
 
-    suspend fun delete(id: Long) = write {
+    suspend fun delete(id: Long) = withProviderWriteLock {
         providerDao.delete(id)
         secureStore.setProviderApiKey(id, "")
         _models.update { it - id }
@@ -150,11 +150,11 @@ class ProviderRepository @Inject constructor(
      * providers existed into providers. Rows are written in one transaction; if a previous
      * run stopped before saving the keys, they are matched back to their providers.
      */
-    suspend fun migrateLegacyEndpoints() = withContext(Dispatchers.IO) {
+    suspend fun migrateLegacyEndpoints() = withProviderWriteLock {
         val legacy = preferencesDataStore.legacyEndpoints()
         if (legacy == null) {
             preferencesDataStore.clearLegacyApiKeysIfPresent()
-            return@withContext
+            return@withProviderWriteLock
         }
         val (speech, cleanup) = legacy
         if (providerDao.count() == 0) {
