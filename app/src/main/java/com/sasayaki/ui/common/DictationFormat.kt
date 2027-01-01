@@ -44,9 +44,9 @@ private fun appLabelFromPackage(packageName: String): String {
     return segment.replace('_', ' ').replace('-', ' ').trim().replaceFirstChar { it.uppercase() }
 }
 
-fun formatCompactNumber(number: Int): String = when {
-    number >= 1_000_000 -> String.format(Locale.getDefault(), "%.1fM", number / 1_000_000.0)
-    number >= 10_000 -> String.format(Locale.getDefault(), "%.1fK", number / 1_000.0)
+fun formatCompactNumber(number: Int, locale: Locale = Locale.getDefault()): String = when {
+    number >= 1_000_000 -> String.format(locale, "%.1fM", number / 1_000_000.0)
+    number >= 10_000 -> String.format(locale, "%.1fK", number / 1_000.0)
     else -> number.toString()
 }
 
