@@ -10,10 +10,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
@@ -74,7 +76,9 @@ fun ModelPickerSheet(
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow
     ) {
         Column(
-            modifier = Modifier.padding(start = Spacing.xl, end = Spacing.xl, bottom = Spacing.xl),
+            modifier = Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(start = Spacing.xl, end = Spacing.xl, bottom = Spacing.xl),
             verticalArrangement = Arrangement.spacedBy(Spacing.m)
         ) {
             Text(title, style = MaterialTheme.typography.headlineSmall)
@@ -110,19 +114,21 @@ fun ModelPickerSheet(
                     }
                 }
             }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                OutlinedTextField(
-                    value = custom,
-                    onValueChange = { custom = it },
-                    modifier = Modifier.weight(1f),
-                    label = { Text(stringResource(R.string.component_model_custom_label)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done, autoCorrectEnabled = false),
-                    keyboardActions = KeyboardActions(onDone = { if (custom.isNotBlank()) onSelect(custom.trim()) })
-                )
-                FilledTonalButton(onClick = { onSelect(custom.trim()) }, enabled = custom.isNotBlank()) {
-                    Text(stringResource(R.string.component_model_use))
-                }
+            OutlinedTextField(
+                value = custom,
+                onValueChange = { custom = it },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.component_model_custom_label)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done, autoCorrectEnabled = false),
+                keyboardActions = KeyboardActions(onDone = { if (custom.isNotBlank()) onSelect(custom.trim()) })
+            )
+            FilledTonalButton(
+                onClick = { onSelect(custom.trim()) },
+                enabled = custom.isNotBlank(),
+                modifier = Modifier.align(Alignment.End)
+            ) {
+                Text(stringResource(R.string.component_model_use))
             }
         }
     }

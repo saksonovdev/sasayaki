@@ -134,7 +134,7 @@
         <item quantity="one">Search %1$d model</item>
         <item quantity="other">Search %1$d models</item>
     </plurals>
-    <string name="component_model_custom_label">Or type a model name</string>
+    <string name="component_model_custom_label">Model name</string>
     <string name="component_model_use">Use</string>
 
     <!-- Bubble and keyboard panel -->
@@ -173,19 +173,19 @@
     <string name="onboarding_done">Done</string>
 
     <string name="onboarding_welcome_title">Speak, and it\'s typed.</string>
-    <string name="onboarding_welcome_body">SasayakiRU turns your voice into text in any app, using speech models on servers you choose.</string>
+    <string name="onboarding_welcome_body">SasayakiRU inserts your words wherever the cursor is.</string>
     <string name="onboarding_point_apps_title">Works in every app</string>
     <string name="onboarding_point_apps_body">Dictate from a floating bubble or your keyboard\'s mic key.</string>
-    <string name="onboarding_point_servers_title">Your servers, your words</string>
-    <string name="onboarding_point_servers_body">Recordings go only to the servers you add.</string>
+    <string name="onboarding_point_servers_title">You choose the server</string>
+    <string name="onboarding_point_servers_body">Only the server you choose gets your audio. You can run Whisper on your phone.</string>
     <string name="onboarding_point_cleanup_title">Optional cleanup</string>
     <string name="onboarding_point_cleanup_body">Add a chat model and SasayakiRU drops filler words and applies your self-corrections.</string>
 
-    <string name="onboarding_provider_title">Connect speech to text</string>
-    <string name="onboarding_provider_body">Add the server that turns your voice into text. Any OpenAI-compatible API works: your own or a hosted one.</string>
+    <string name="onboarding_provider_title">Dictation server</string>
+    <string name="onboarding_provider_body">Enter the address of Whisper on your phone or another OpenAI-compatible server.</string>
     <string name="onboarding_test_connection">Test connection</string>
-    <string name="onboarding_provider_needs_url">Enter your server address to continue.</string>
-    <string name="onboarding_provider_needs_model">Test the connection or pick a speech to text model to continue.</string>
+    <string name="onboarding_provider_needs_url">Enter your server address.</string>
+    <string name="onboarding_provider_needs_model">Test the connection or choose a speech to text model.</string>
     <string name="onboarding_cleanup_on">Cleanup is on: a chat model will tidy each dictation before it is typed.</string>
     <string name="onboarding_cleanup_optional">Cleanup is optional. It needs a chat model (an LLM) to remove filler words and fix self-corrections. Pick one under Cleanup above, or add it later in Settings.</string>
 
