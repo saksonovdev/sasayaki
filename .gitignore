@@ -39,6 +39,10 @@ output/
 !/README.ru.md
 !/AGENTS.md
 !docs/*.md
+!/backlog.md
+!/backlog/**/*.md
+!/openspec/**/*.md
+/node_modules/
 
 # Local leftovers from the retired fine-tuning recipe
 /fine-tuning/
