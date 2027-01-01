@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -246,12 +247,12 @@ private fun LazyListScope.dayGroups(
 
 @Composable
 private fun DayHeader(group: DayGroup) {
-    Row(
+    FlowRow(
         modifier = Modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .padding(start = Spacing.l, end = Spacing.xs, top = Spacing.l, bottom = Spacing.s),
-        verticalAlignment = Alignment.CenterVertically,
+        itemVerticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Text(
@@ -269,7 +270,7 @@ private fun DayHeader(group: DayGroup) {
             },
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.semantics { heading() }
+            modifier = Modifier.padding(end = Spacing.s).semantics { heading() }
         )
         Text(
             pluralStringResource(R.plurals.word_count, group.totalWords, group.totalWords),

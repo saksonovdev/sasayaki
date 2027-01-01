@@ -14,6 +14,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
@@ -59,7 +60,8 @@ class HomeLayoutTest {
             loaded = true,
             speechProviderConfigured = true,
             speech = SpeechInfo(1, "Whisper", "whisper-1", "ru", healthUrl = null),
-            profiles = listOf(Profile(id = 1, name = "Default", isActive = true, language = "ru")),
+            profiles = listOf(Profile(id = 1, name = "Default", isActive = true, language = "ru")) +
+                (2L..12L).map { Profile(id = it, name = "Профиль $it", isActive = false) },
             today = DictationStats(12, 12_400, 6_000_000)
         )
         compose.setContent {
@@ -93,5 +95,6 @@ class HomeLayoutTest {
         }
         compose.onNodeWithContentDescription("Сменить профиль").performClick()
         compose.onNodeWithText("Активный профиль").assertIsDisplayed()
+        compose.onNodeWithText("Управление профилями").performScrollTo().assertIsDisplayed()
     }
 }
