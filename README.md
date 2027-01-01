@@ -1,14 +1,19 @@
-# Sasayaki RU · голосовой ввод на Android
+<p align="center"><img src="assets/sasayaki-ru.png" width="104" alt=""></p>
 
-Ветка [`l10n/ru`](https://github.com/saksonovdev/sasayaki/tree/l10n/ru) содержит русский интерфейс, отдельный пакет приложения и индикатор локального Whisper. `main` следует за [оригиналом pluja/sasayaki](https://github.com/pluja/sasayaki). Для установки русской версии на тестовый телефон используйте [инструкцию сборки](README.ru.md#сборка-для-проверки).
+# SasayakiRU · голосовой ввод на Android
 
-[Руководство на русском](README.ru.md) · [Настройка Whisper в Termux](docs/local-whisper.ru.md) · [Сообщить об ошибке](docs/local-whisper.ru.md#отчёт-об-ошибке) · [Правила для агентов](AGENTS.md)
+Диктуйте текст в приложениях через микрофон на клавиатуре или плавающую кнопку. Сервер распознавания выбираете вы. Если запустить Whisper в Termux на том же телефоне, диктовка и повтор из истории работают **без Wi-Fi и мобильного интернета**. Для этого заранее загрузите модель и отключите внешнюю обработку текста.
 
-**Отдельного подписанного релиза Sasayaki RU пока нет.** Артефакт `Sasayaki-RU-unsigned` в Actions требует подписи. Кнопки Releases и Obtainium ниже относятся к оригинальному `com.sasayaki`.
+[Собрать и установить](README.ru.md#сборка-для-проверки) · [Настроить локальный Whisper](docs/local-whisper.ru.md) · [Сообщить об ошибке](docs/local-whisper.ru.md#отчёт-об-ошибке)
 
-## Upstream guide
+SasayakiRU — неофициальный форк [pluja/sasayaki](https://github.com/pluja/sasayaki) под лицензией [GPL-3.0](LICENSE). Основная ветка — [`l10n/ru`](https://github.com/saksonovdev/sasayaki-ru/tree/l10n/ru). В `main` сохранена история оригинала. Пакеты [можно установить рядом](README.ru.md#какую-версию-выбрать).
 
-The English guide, badges, release links and signing instructions below describe [pluja/sasayaki](https://github.com/pluja/sasayaki/). The [RU fork](README.ru.md) uses a separate application ID and build workflow.
+**Подписанного релиза SasayakiRU пока нет.** Для проверки соберите Debug. Артефакт `SasayakiRU-unsigned` в [Actions](https://github.com/saksonovdev/sasayaki-ru/actions/workflows/russian-apk.yml) требует подписи.
+
+<details>
+<summary>Оригинал Sasayaki от pluja · Upstream guide (English)</summary>
+
+The English guide, badges, release links and signing instructions below describe [pluja/sasayaki](https://github.com/pluja/sasayaki/). [SasayakiRU](README.ru.md) uses a separate application ID and build workflow.
 
 <p align="center"><a href="https://keepandroidopen.org/"><b>ANDROID WILL BECOME A LOCKED-DOWN PLATFORM</b></a></p>
 
@@ -81,7 +86,7 @@ Sasayaki does the same job as [WisprFlow](https://wisprflow.ai), except it costs
 
 ## Install
 
-For **Sasayaki RU**, follow the [fork build guide](README.ru.md). The following instructions install the original app.
+For **SasayakiRU**, follow the [fork build guide](README.ru.md). The following instructions install the original app.
 
 Grab the latest APK from the [releases](https://github.com/pluja/sasayaki/releases) page and install it. [Obtainium](https://github.com/ImranR98/Obtainium) can keep it updated for you:
 
@@ -198,3 +203,5 @@ The version lives in `app/build.gradle.kts` as literals, because F-Droid rebuild
 ## Why ささやき?
 
 It means whisper in Japanese. I like how it sounds and looks. I am also learning Japanese, so I thought it's fun to use a Japanese word I learned for this tiny app.
+
+</details>

@@ -15,11 +15,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.TextAutoSize
@@ -57,6 +59,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -243,16 +246,18 @@ fun HomeScreen(
 
 @Composable
 private fun HomeHeader(activeProfile: Profile?, onOpenProfiles: () -> Unit) {
-    Row(
+    FlowRow(
         modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
+        itemVerticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Text(
             text = stringResource(R.string.home_wordmark),
-            style = MaterialTheme.typography.headlineMediumEmphasized,
+            style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(start = Spacing.xs)
+            autoSize = TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = 28.sp),
+            maxLines = 1,
+            modifier = Modifier.padding(start = Spacing.xs, end = Spacing.s)
         )
         if (activeProfile != null) {
             AssistChip(
@@ -430,24 +435,27 @@ private fun BubbleOrb(active: Boolean) {
 @Composable
 private fun TodaySection(today: DictationStats, lifetime: DictationStats, speech: SpeechInfo?) {
     val timing by lastAsrTiming.collectAsStateWithLifecycle()
-    val latency = timing?.takeIf { it.providerId == speech?.id && it.model == speech?.model }
+    val latency = timing?.takeIf { it.providerId == speech?.id && it.model == speech.model }
     Column {
         SectionLabel(stringResource(R.string.home_today))
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            // Allow six em for the longest label before wrapping tiles to the next row.
+            val labelWidth = with(LocalDensity.current) { 10.sp.toDp() * 6 }
+            val tile = Modifier.weight(1f).widthIn(min = labelWidth + Spacing.m * 2)
             StatTile(
                 value = formatCompactNumber(today.wordCount),
                 label = pluralStringResource(R.plurals.stat_word_label, today.wordCount),
-                modifier = Modifier.weight(1f)
+                modifier = tile
             )
             StatTile(
                 value = latency?.let { stringResource(R.string.asr_seconds, it.ms / 1000.0) } ?: "—",
                 label = stringResource(R.string.asr_latency),
-                modifier = Modifier.weight(1f)
+                modifier = tile
             )
             StatTile(
                 value = wordsPerMinute(today.wordCount, today.durationMs)?.toString() ?: "–",
                 label = stringResource(R.string.home_stat_pace_label),
-                modifier = Modifier.weight(1f)
+                modifier = tile
             )
         }
         if (lifetime.count > 0) {
@@ -511,9 +519,9 @@ private fun RecentSection(
     onCopy: (DictationSummary) -> Unit
 ) {
     Column {
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
+            itemVerticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             SectionLabel(stringResource(R.string.home_recent), modifier = Modifier.padding(top = Spacing.s))

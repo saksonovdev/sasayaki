@@ -1,4 +1,4 @@
-# Sasayaki design system
+# SasayakiRU design system
 
 Sasayaki means *whisper*. The interface should feel like one: quiet until it matters, then
 clear and immediate. Everything here maps to code in `app/src/main/java/com/sasayaki/ui/theme`.
@@ -40,8 +40,8 @@ Rules:
 
 | Use | Style | Family |
 | --- | --- | --- |
-| Hero numbers, onboarding titles | `display*` | Serif |
-| Screen titles (top app bars) | `headline*`, `titleLarge` | Serif |
+| Onboarding titles | `display*` | System sans |
+| Wordmark, statistics and screen titles | `headline*`, `titleLarge` | System sans |
 | Card and list headlines | `titleMedium`, `bodyLarge` | Sans |
 | Body and supporting text | `body*` | Sans |
 | Buttons, chips, metadata | `label*` | Sans |
@@ -162,11 +162,11 @@ The bubble is the product; everything else is configuration.
 
 ## Logo
 
-The mark is a brush-stroke S that swells and thins like a breath, with two sound arcs fading
-to its right: a whisper being spoken. It is cream on pine.
+SasayakiRU keeps the brush-stroke S from pluja's Sasayaki. A three-bar waveform on the right
+distinguishes the fork. The launcher uses a cream S and mint bars on dark pine.
 
-- Source of truth: `SasayakiMark` in `ui/theme/SasayakiLogo.kt`. The launcher foreground,
-  monochrome (themed icon) layer and notification icon are generated from the same paths.
+- Keep `SasayakiMark` in `ui/theme/SasayakiLogo.kt`, the launcher foreground,
+  themed icon, notification icon and [repository image](../assets/sasayaki-ru.png) in sync.
 - In the app, use `SasayakiLogo` (mark on a pine circle). Keep at least a quarter of its size
-  as clear space and never recolor the arcs separately from the S.
+  as clear space. Tint the S and bars together.
 - The monochrome layer is what Android 13+ tints for themed icons; keep it in sync.

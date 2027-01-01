@@ -1,23 +1,29 @@
-# Локальный Whisper в Sasayaki RU
+# Локальный Whisper в SasayakiRU
 
-[Выбор и сборка приложения](../README.ru.md) · [Установка whisperctl](https://github.com/saksonovdev/whisperctl/blob/main/docs/termux.ru.md) · [Проблемы форка](https://github.com/saksonovdev/sasayaki/issues)
+[Выбор и сборка приложения](../README.ru.md) · [Установка whisperctl](https://github.com/saksonovdev/whisperctl/blob/main/docs/termux.ru.md) · [Проблемы форка](https://github.com/saksonovdev/sasayaki-ru/issues)
 
 ## Сначала проверьте сервер
 
-Это настройка для Sasayaki и Termux **на одном телефоне**. На другом устройстве `127.0.0.1` указывает на него самого. Для автоматической установки модели в Termux нужен Android 11+ или поддержка жёстких ссылок. Порт доступен другим приложениям на телефоне без авторизации. Не открывайте его в сеть.
+Это настройка для SasayakiRU и Termux **на одном телефоне**. На другом устройстве `127.0.0.1` указывает на него самого. Для автоматической установки модели в Termux нужен Android 11+ или поддержка жёстких ссылок. Порт доступен другим приложениям на телефоне без авторизации. Не открывайте его в сеть.
 
-В Termux с уже установленным и запущенным `whisperctl` выполните:
+В Termux с уже установленным и запущенным `whisperctl` версии 0.2.3 или новее выполните:
 
 ```sh
 whisperctl status
 whisperctl doctor
 curl --noproxy '*' -fsS --max-time 4 http://127.0.0.1:18765/health
+whisperctl test
+```
+
+В типовой установке `doctor` покажет четыре строки `OK`, а `/health` вернёт `{"status":"ok"}`. Команда `whisperctl test` отправит локальному серверу комплектный WAV без доступа к микрофону. В ответе ожидается английская фраза со словом `country`. Если сервер или модель не прошли проверку, начните с [диагностики whisperctl](https://github.com/saksonovdev/whisperctl/blob/main/docs/termux.ru.md#если-возникла-ошибка).
+
+В более ранних версиях вместо `whisperctl test` отправьте тот же WAV вручную и проверьте поле `text`:
+
+```sh
 curl --noproxy '*' -fsS --max-time 120 \
   -F "file=@$HOME/whisper.cpp/samples/jfk.wav" -F language=en -F model=whisper-1 \
   http://127.0.0.1:18765/v1/audio/transcriptions
 ```
-
-В типовой установке `doctor` покажет четыре строки `OK`, `/health` вернёт `{"status":"ok"}`, а ответ на тестовый WAV — поле `text` со словом `country`. Если сервер или модель не прошли проверку, начните с [диагностики whisperctl](https://github.com/saksonovdev/whisperctl/blob/main/docs/termux.ru.md#если-возникла-ошибка).
 
 ## Настройте профиль
 
@@ -50,12 +56,13 @@ curl --noproxy '*' -fsS --max-time 120 \
 | Нет индикатора | [Панель](../app/src/main/java/com/sasayaki/ui/home/SpeechPanel.kt) проверяет только локальные HTTP-адреса на порту `18765` с путём `/` или `/v1`. На другом порту сверяйте настройки и `curl` вручную. |
 | «Сервер доступен», но «Нет подключения к сети» | Сверьте провайдера в активном профиле и версию приложения. В старых сборках, включая `9f49557`, проверка сети блокировала даже локальные запросы. См. [задачу №1](https://github.com/saksonovdev/sasayaki-ru/issues/1). |
 | «Не удалось подключиться к серверу» | Проверьте адрес и `whisperctl status`. Если служба остановлена, запустите её и повторите запрос из истории. При отказе сервера приложение не пересылает запись другому провайдеру. |
+| «Сервер слишком долго не отвечает» | У клиента [тайм-аут чтения 60 секунд](../app/src/main/java/com/sasayaki/di/NetworkModule.kt). Проверьте время распознавания короткой записи и нагрузку на телефон. Попробуйте модель Small или меньшее число потоков в `WHISPER_THREADS`. |
 | У «Задержки» стоит прочерк | Измеряется время последнего успешного запроса распознавания в текущем процессе для выбранных провайдера и модели. Время записи и дальнейшей обработки текста в показатель не входит. |
 | WAV распознаётся, а диктовка даёт неожиданный текст | Сверьте язык, провайдера, профиль приложения, словарь и правила замен. Повторите с выключенной обработкой текста. |
 
 ## Отчёт об ошибке
 
-Поищите такой же случай в [Issues](https://github.com/saksonovdev/sasayaki/issues). Для проблемы в приложении скопируйте шаблон в [новую задачу Sasayaki RU](https://github.com/saksonovdev/sasayaki/issues/new?title=%5BRU%5D%20). Для ошибки в Termux до подключения приложения используйте [whisperctl](https://github.com/saksonovdev/whisperctl/issues).
+Поищите такой же случай в [Issues](https://github.com/saksonovdev/sasayaki-ru/issues). Для проблемы в приложении скопируйте шаблон в [новую задачу SasayakiRU](https://github.com/saksonovdev/sasayaki-ru/issues/new?title=%5BRU%5D%20). Для ошибки в Termux до подключения приложения используйте [whisperctl](https://github.com/saksonovdev/whisperctl/issues).
 
 ```text
 Сборка RU: ветка, короткий SHA или номер запуска Actions, Debug/Release

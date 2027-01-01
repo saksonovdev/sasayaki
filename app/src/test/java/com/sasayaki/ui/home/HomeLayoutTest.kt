@@ -1,0 +1,71 @@
+package com.sasayaki.ui.home
+
+import android.app.Application
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Density
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.sasayaki.data.db.entity.DictationStats
+import com.sasayaki.domain.model.Profile
+import com.sasayaki.ui.theme.SasayakiTheme
+import org.junit.Assert.assertFalse
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [35], qualifiers = "ru-rRU-w320dp-h900dp-xhdpi", application = Application::class)
+class HomeLayoutTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    @Test
+    fun `wordmark and statistics fit beside a usable profile selector with large Russian text`() {
+        val state = HomeUiState(
+            loaded = true,
+            speechProviderConfigured = true,
+            profiles = listOf(Profile(id = 1, name = "Default", isActive = true)),
+            today = DictationStats(12, 340, 120_000)
+        )
+        compose.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale = 1.5f)) {
+                SasayakiTheme(darkTheme = true) {
+                    HomeScreen(
+                        state = state,
+                        setupSteps = emptyList(),
+                        voiceInputEnabled = true,
+                        restrictedSettingsLikely = false,
+                        snackbarHostState = SnackbarHostState(),
+                        onStartService = {},
+                        onStopService = {},
+                        onSelectProfile = {},
+                        onOpenProfiles = {},
+                        onOpenHistory = {},
+                        onOpenDictation = {},
+                        onCopy = {}
+                    )
+                }
+            }
+        }
+
+        for (text in listOf("SasayakiRU", "По умолчанию", "Задержка", "слов/мин")) {
+            val layouts = mutableListOf<TextLayoutResult>()
+            compose.onNodeWithText(text, useUnmergedTree = true)
+                .assertIsDisplayed()
+                .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+            assertFalse(text, layouts.single().hasVisualOverflow)
+        }
+        compose.onNodeWithContentDescription("Сменить профиль").performClick()
+        compose.onNodeWithText("Активный профиль").assertIsDisplayed()
+    }
+}
