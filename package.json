@@ -1,0 +1,12 @@
+{
+  "name": "sasayaki-ru-planning",
+  "private": true,
+  "scripts": {
+    "spec": "openspec validate --all --strict --no-interactive && openspec validate --archived --strict --no-interactive",
+    "planning": "npm run spec && backlog doctor && backlog task list --json | node scripts/check-planning.mjs"
+  },
+  "devDependencies": {
+    "@fission-ai/openspec": "2.5.0",
+    "backlog.md": "2.1.1"
+  }
+}
