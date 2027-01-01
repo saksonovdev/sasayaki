@@ -1,6 +1,11 @@
 package com.sasayaki.data.api
 
 import java.net.InetAddress
+import okhttp3.HttpUrl
+
+// Only these hosts refer to the phone itself. A LAN or tailnet server still needs a network.
+internal val HttpUrl.isOnDevice: Boolean
+    get() = host == "127.0.0.1" || host == "localhost" || host == "::1"
 
 // .local, .home.arpa and .internal are reserved for private use; .lan and .localdomain are
 // not, but routers hand them out for the home network.

@@ -88,7 +88,7 @@ class TranscriptionManager @Inject constructor(
                 Exception(context.getString(R.string.error_speech_model_missing, speech.provider.name))
             )
         }
-        if (!engine.isAvailable()) return fail(dictation, Exception(context.getString(R.string.error_offline)))
+        if (!engine.isAvailable(endpoint)) return fail(dictation, Exception(context.getString(R.string.error_offline)))
 
         Log.d(TAG, "Sending ${dictation.audio.length()} bytes for transcription (model=${endpoint.model})")
         val rawText = engine.transcribe(dictation.audio, endpoint, profile.language, speechPrompt(prefs.vocabulary))

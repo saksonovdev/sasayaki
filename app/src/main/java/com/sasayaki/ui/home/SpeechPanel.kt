@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sasayaki.R
+import com.sasayaki.data.api.isOnDevice
 import com.sasayaki.domain.model.languageName
 import java.io.IOException
 import java.net.Proxy
@@ -27,7 +28,7 @@ data class SpeechInfo(val id: Long, val name: String, val model: String, val lan
 
 internal fun localHealthUrl(base: String): String? {
     val url = base.trim().toHttpUrlOrNull() ?: return null
-    if (url.host !in setOf("127.0.0.1", "localhost", "::1") || url.port != 18765 || url.scheme != "http") return null
+    if (!url.isOnDevice || url.port != 18765 || url.scheme != "http") return null
     if (url.encodedPath.trimEnd('/') !in setOf("", "/v1")) return null
     return url.newBuilder().username("").password("").query(null).fragment(null).encodedPath("/health").build().toString()
 }
