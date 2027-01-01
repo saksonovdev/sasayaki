@@ -44,6 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -57,6 +58,7 @@ import com.sasayaki.R
 import com.sasayaki.data.db.entity.DictationSummary
 import com.sasayaki.domain.model.DictationStatus
 import com.sasayaki.ui.common.copyText
+import com.sasayaki.ui.common.dictationTime
 import com.sasayaki.ui.common.displaySourceApp
 import com.sasayaki.ui.components.DestructiveDialog
 import com.sasayaki.ui.components.EmptyState
@@ -65,8 +67,6 @@ import com.sasayaki.ui.components.Pill
 import com.sasayaki.ui.components.SasayakiScaffold
 import com.sasayaki.ui.theme.SasayakiIcons
 import com.sasayaki.ui.theme.Spacing
-import java.time.Instant
-import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import kotlinx.coroutines.launch
@@ -257,8 +257,15 @@ private fun DayHeader(group: DayGroup) {
         Text(
             when (val label = group.label) {
                 DayLabel.Today -> stringResource(R.string.history_today)
+
                 DayLabel.Yesterday -> stringResource(R.string.history_yesterday)
-                is DayLabel.Date -> label.formatted
+
+                is DayLabel.Date -> {
+                    val locale = LocalConfiguration.current.locales[0]
+                    remember(label.date, locale) {
+                        DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale).format(label.date)
+                    }
+                }
             },
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.primary,
@@ -326,7 +333,6 @@ private fun HistoryOffBanner(onEnable: () -> Unit) {
     }
 }
 
-private val timeFormatter = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
 private const val COLLAPSED_LINES = 4
 
 @Composable
@@ -348,9 +354,7 @@ private fun HistoryItem(
     }
 
     val failed = dictation.status == DictationStatus.FAILURE.name
-    val time = remember(dictation.timestamp) {
-        timeFormatter.format(Instant.ofEpochMilli(dictation.timestamp).atZone(ZoneId.systemDefault()))
-    }
+    val time = dictationTime(dictation.timestamp)
     val meta = listOfNotNull(
         time,
         displaySourceApp(dictation.sourceApp, dictation.sourceAppPackage),

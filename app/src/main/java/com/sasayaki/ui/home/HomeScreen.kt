@@ -79,6 +79,7 @@ import com.sasayaki.domain.transcription.lastAsrTiming
 import com.sasayaki.ui.common.BUBBLE_KEYS
 import com.sasayaki.ui.common.SetupItem
 import com.sasayaki.ui.common.copyText
+import com.sasayaki.ui.common.dictationTime
 import com.sasayaki.ui.common.displaySourceApp
 import com.sasayaki.ui.common.formatCompactNumber
 import com.sasayaki.ui.common.languageLabel
@@ -95,10 +96,6 @@ import com.sasayaki.ui.components.segmentedItemColors
 import com.sasayaki.ui.theme.SasayakiIcons
 import com.sasayaki.ui.theme.SasayakiTheme
 import com.sasayaki.ui.theme.Spacing
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import kotlinx.coroutines.launch
 
 @Composable
@@ -549,14 +546,10 @@ private fun RecentSection(
     }
 }
 
-private val timeFormatter = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
-
 @Composable
 private fun RecentItem(dictation: DictationSummary, shapes: ListItemShapes, onOpen: () -> Unit, onCopy: (DictationSummary) -> Unit) {
     val failed = dictation.status == DictationStatus.FAILURE.name
-    val time = remember(dictation.timestamp) {
-        timeFormatter.format(Instant.ofEpochMilli(dictation.timestamp).atZone(ZoneId.systemDefault()))
-    }
+    val time = dictationTime(dictation.timestamp)
     val meta = listOfNotNull(time, displaySourceApp(dictation.sourceApp, dictation.sourceAppPackage)).joinToString(" · ")
 
     SegmentedListItem(

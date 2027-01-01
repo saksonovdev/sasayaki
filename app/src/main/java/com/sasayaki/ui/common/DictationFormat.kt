@@ -1,5 +1,12 @@
 package com.sasayaki.ui.common
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalConfiguration
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -48,6 +55,15 @@ fun formatCompactNumber(number: Int, locale: Locale = Locale.getDefault()): Stri
     number >= 1_000_000 -> String.format(locale, "%.1fM", number / 1_000_000.0)
     number >= 10_000 -> String.format(locale, "%.1fK", number / 1_000.0)
     else -> number.toString()
+}
+
+@Composable
+internal fun dictationTime(timestamp: Long): String {
+    val locale = LocalConfiguration.current.locales[0]
+    return remember(timestamp, locale) {
+        DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale)
+            .format(Instant.ofEpochMilli(timestamp).atZone(ZoneId.systemDefault()))
+    }
 }
 
 fun formatDuration(durationMs: Long): String {

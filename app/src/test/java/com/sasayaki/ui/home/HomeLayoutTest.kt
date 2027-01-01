@@ -1,8 +1,12 @@
 package com.sasayaki.ui.home
 
 import android.app.Application
+import android.content.res.Configuration
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
@@ -16,7 +20,11 @@ import androidx.compose.ui.unit.Density
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sasayaki.data.db.entity.DictationStats
 import com.sasayaki.domain.model.Profile
+import com.sasayaki.ui.common.dictationTime
 import com.sasayaki.ui.theme.SasayakiTheme
+import java.time.LocalDate
+import java.time.ZoneId
+import java.util.Locale
 import org.junit.Assert.assertFalse
 import org.junit.Rule
 import org.junit.Test
@@ -28,6 +36,22 @@ import org.robolectric.annotation.Config
 class HomeLayoutTest {
     @get:Rule
     val compose = createComposeRule()
+
+    @Test
+    fun `the same recording follows a change of app language`() {
+        val timestamp = LocalDate.of(2026, 10, 15).atTime(17, 30).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val locale = mutableStateOf(Locale.US)
+        compose.setContent {
+            val config = Configuration(LocalConfiguration.current).apply { setLocale(locale.value) }
+            CompositionLocalProvider(LocalConfiguration provides config) {
+                Text(dictationTime(timestamp))
+            }
+        }
+        compose.onNodeWithText("5:30", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("PM", substring = true).assertIsDisplayed()
+        compose.runOnIdle { locale.value = Locale.forLanguageTag("ru-RU") }
+        compose.onNodeWithText("17:30").assertIsDisplayed()
+    }
 
     @Test
     fun `wordmark and statistics fit beside a usable profile selector with large Russian text`() {
