@@ -6,6 +6,10 @@
 
 [Собрать и установить](README.ru.md#сборка-для-проверки) · [Настроить локальный Whisper](docs/local-whisper.ru.md) · [Сообщить об ошибке](docs/local-whisper.ru.md#отчёт-об-ошибке)
 
+<p align="center">
+  <img src="assets/sasayaki-ru-ui.png" width="736" alt="Главный экран SasayakiRU с доступным сервером Whisper и панель диктовки на клавиатуре">
+</p>
+
 SasayakiRU — неофициальный форк [pluja/sasayaki](https://github.com/pluja/sasayaki) под лицензией [GPL-3.0](LICENSE). Основная ветка — [`l10n/ru`](https://github.com/saksonovdev/sasayaki-ru/tree/l10n/ru). В `main` сохранена история оригинала. Пакеты [можно установить рядом](README.ru.md#какую-версию-выбрать).
 
 **Подписанного релиза SasayakiRU пока нет.** Для проверки соберите Debug. Артефакт `SasayakiRU-unsigned` в [Actions](https://github.com/saksonovdev/sasayaki-ru/actions/workflows/russian-apk.yml) требует подписи.
