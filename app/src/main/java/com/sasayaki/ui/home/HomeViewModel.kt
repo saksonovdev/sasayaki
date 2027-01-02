@@ -3,6 +3,7 @@ package com.sasayaki.ui.home
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.sasayaki.data.api.localHealthUrl
 import com.sasayaki.data.db.dao.DictationDao
 import com.sasayaki.data.db.dao.LifetimeStatsDao
 import com.sasayaki.data.db.entity.DictationStats

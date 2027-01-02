@@ -7,7 +7,9 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.sasayaki.data.api.Health
 import com.sasayaki.data.repository.ConnectionResult
+import com.sasayaki.data.repository.LocalWhisperPlan
 import com.sasayaki.data.repository.ProviderRepository
 import com.sasayaki.di.ApplicationScope
 import com.sasayaki.domain.provider.ModelInfo
@@ -31,8 +33,15 @@ data class ProviderEditorUiState(
     val models: List<ModelInfo> = emptyList(),
     @StringRes val urlError: Int? = null,
     val unencrypted: Boolean = false,
+    val localHealth: Health? = null,
+    val confirmation: LocalWhisperPlan? = null,
+    val confirmationChanged: Boolean = false,
+    val saving: Boolean = false,
+    val saveFailed: Boolean = false,
     val finished: Boolean = false
-)
+) {
+    val canSave: Boolean get() = loaded && !saving && !finished && localHealth != Health.CHECKING
+}
 
 /** ProviderEditorViewModel saves an existing provider as it changes, and a new one on [add]. */
 @OptIn(FlowPreview::class)
@@ -58,15 +67,8 @@ class ProviderEditorViewModel @Inject constructor(
         }
     }
 
-    private var adding = false
-
-    fun add() {
-        if (adding || !draft.validateUrl()) return
-        adding = true
-        viewModelScope.launch {
-            providerRepository.save(draft.toProvider())
-            draft.markFinished()
-        }
+    fun add(confirmed: LocalWhisperPlan?) {
+        draft.saveNew(confirmed, onSaved = draft::markFinished)
     }
 
     fun delete() {

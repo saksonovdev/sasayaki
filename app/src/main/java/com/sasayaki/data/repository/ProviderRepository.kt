@@ -40,6 +40,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
@@ -75,22 +77,23 @@ class ProviderRepository @Inject constructor(
 
     suspend fun get(id: Long): Provider? = withContext(Dispatchers.IO) { providerDao.getById(id)?.toDomain() }
 
+    // Saving and restoring write a provider and its key to different stores. Don't reuse it in between.
+    private val writes = Mutex()
+
+    internal suspend fun <T> withProviderWriteLock(block: suspend () -> T): T = withContext(Dispatchers.IO) { writes.withLock { block() } }
+
+    internal suspend fun configureLocalWhisper(confirmed: LocalWhisperPlan?): LocalWhisperPlan? = withProviderWriteLock {
+        database.configureLocalWhisper(confirmed) { secureStore.getProviderApiKey(it).isNotEmpty() }
+    }
+
     /** save returns the provider's id, or 0 when it no longer exists. */
-    suspend fun save(provider: Provider): Long = withContext(Dispatchers.IO) {
-        val entity = provider.toEntity()
-        val id = if (provider.id == 0L) {
-            providerDao.insert(entity)
-        } else {
-            // A late save for a deleted provider must not bring its key back.
-            val existing = providerDao.getById(provider.id) ?: return@withContext 0L
-            providerDao.update(entity.copy(createdAt = existing.createdAt))
-            provider.id
-        }
-        secureStore.setProviderApiKey(id, provider.apiKey.trim())
+    suspend fun save(provider: Provider, forOnboarding: Boolean = false): Long = withProviderWriteLock {
+        val id = database.saveManualProvider(provider.toEntity(), forOnboarding)
+        if (id != 0L) secureStore.setProviderApiKey(id, provider.apiKey.trim())
         id
     }
 
-    suspend fun delete(id: Long) = withContext(Dispatchers.IO) {
+    suspend fun delete(id: Long) = withProviderWriteLock {
         providerDao.delete(id)
         secureStore.setProviderApiKey(id, "")
         _models.update { it - id }
@@ -147,11 +150,11 @@ class ProviderRepository @Inject constructor(
      * providers existed into providers. Rows are written in one transaction; if a previous
      * run stopped before saving the keys, they are matched back to their providers.
      */
-    suspend fun migrateLegacyEndpoints() = withContext(Dispatchers.IO) {
+    suspend fun migrateLegacyEndpoints() = withProviderWriteLock {
         val legacy = preferencesDataStore.legacyEndpoints()
         if (legacy == null) {
             preferencesDataStore.clearLegacyApiKeysIfPresent()
-            return@withContext
+            return@withProviderWriteLock
         }
         val (speech, cleanup) = legacy
         if (providerDao.count() == 0) {
@@ -265,4 +268,29 @@ class ProviderRepository @Inject constructor(
             }.array()
         }
     }
+}
+
+internal suspend fun SasayakiDatabase.saveManualProvider(entity: ProviderEntity, forOnboarding: Boolean): Long = withTransaction {
+    val id = if (entity.id == 0L) {
+        providerDao().insert(entity)
+    } else {
+        // A late save for a deleted provider must not bring its key back.
+        val existing = providerDao().getById(entity.id) ?: return@withTransaction 0L
+        providerDao().update(entity.copy(createdAt = existing.createdAt))
+        entity.id
+    }
+    if (forOnboarding) {
+        // Going back to manual setup after applying the preset must use the newly entered address.
+        val active = checkNotNull(profileDao().getActiveProfile())
+        val cleanup = entity.cleanupModel != null
+        val selected = active.copy(
+            speechProviderId = id,
+            asrModel = "",
+            llmEnabled = cleanup,
+            cleanupProviderId = if (cleanup) id else active.cleanupProviderId,
+            llmModel = if (cleanup) "" else active.llmModel
+        )
+        if (selected != active) profileDao().update(selected.copy(updatedAt = System.currentTimeMillis()))
+    }
+    id
 }

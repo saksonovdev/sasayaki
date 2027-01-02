@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -25,6 +27,7 @@ fun SettingsPage(
     actions: @Composable RowScope.() -> Unit = {},
     itemSpacing: Dp = Spacing.xl,
     bottomInset: Dp = Spacing.xl,
+    listState: LazyListState = rememberLazyListState(),
     content: LazyListScope.() -> Unit
 ) {
     SasayakiScaffold(
@@ -36,6 +39,7 @@ fun SettingsPage(
         }
     ) { padding ->
         LazyColumn(
+            state = listState,
             contentPadding = PaddingValues(
                 start = Spacing.screenHorizontal,
                 end = Spacing.screenHorizontal,

@@ -2,6 +2,7 @@ package com.sasayaki.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
@@ -9,6 +10,7 @@ import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -57,7 +59,8 @@ fun ProvidersScreen(providers: List<Provider>?, onOpenProvider: (Long) -> Unit, 
             if (!providers.isNullOrEmpty()) {
                 ExtendedFloatingActionButton(
                     onClick = { onOpenProvider(0) },
-                    icon = { Icon(SasayakiIcons.Add, contentDescription = null) },
+                    modifier = Modifier.padding(start = Spacing.xxl),
+                    icon = { Icon(SasayakiIcons.Add, contentDescription = stringResource(R.string.provider_add)) },
                     text = { Text(stringResource(R.string.provider_add)) }
                 )
             }
@@ -88,7 +91,7 @@ fun ProvidersScreen(providers: List<Provider>?, onOpenProvider: (Long) -> Unit, 
                                 trailingContent = { Icon(SasayakiIcons.ChevronRight, contentDescription = null) },
                                 supportingContent = {
                                     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xxs)) {
-                                        providerUses(provider).forEach { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                                        providerUses(provider).forEach { Text(it, maxLines = 2, overflow = TextOverflow.Ellipsis) }
                                     }
                                 }
                             ) {

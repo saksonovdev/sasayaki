@@ -3,7 +3,7 @@ package com.sasayaki.ui.onboarding
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sasayaki.data.preferences.PreferencesDataStore
-import com.sasayaki.data.repository.ProfileRepository
+import com.sasayaki.data.repository.LocalWhisperPlan
 import com.sasayaki.data.repository.ProviderRepository
 import com.sasayaki.di.ApplicationScope
 import com.sasayaki.service.BubbleServiceController
@@ -18,7 +18,6 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class OnboardingViewModel @Inject constructor(
     private val providerRepository: ProviderRepository,
-    private val profileRepository: ProfileRepository,
     private val preferencesDataStore: PreferencesDataStore,
     private val serviceController: BubbleServiceController,
     @ApplicationScope private val applicationScope: CoroutineScope
@@ -26,24 +25,9 @@ class OnboardingViewModel @Inject constructor(
     val draft = ProviderDraft(providerRepository, viewModelScope)
     val providerState: StateFlow<ProviderEditorUiState> = draft.state
     val serviceRunning: StateFlow<Boolean> = serviceController.running
-    private var savedProviderId: Long? = null
 
-    private var saving = false
-
-    /** saveProvider saves the provider and turns cleanup on for the active profile when the provider offers it. */
-    fun saveProvider(onSaved: () -> Unit) {
-        if (saving || !draft.validateUrl()) return
-        saving = true
-        viewModelScope.launch {
-            val provider = draft.toProvider().copy(id = savedProviderId ?: 0)
-            savedProviderId = providerRepository.save(provider)
-            if (provider.cleanupModel != null) {
-                val active = profileRepository.getActiveProfile()
-                profileRepository.save(active.copy(llmEnabled = true))
-            }
-            saving = false
-            onSaved()
-        }
+    fun saveProvider(confirmed: LocalWhisperPlan?, onSaved: () -> Unit) {
+        draft.saveNew(confirmed, onSaved) { providerRepository.save(it, forOnboarding = true) }
     }
 
     fun startBubble() = serviceController.start()

@@ -55,7 +55,7 @@ class SettingsBackupRepository @Inject constructor(
         // Once the first table is replaced, the rest must follow even if the screen goes away.
         withContext(NonCancellable) {
             try {
-                restore(snapshot)
+                providerRepository.withProviderWriteLock { restore(snapshot) }
             } catch (e: Exception) {
                 throw RestoreInterruptedException(e)
             }

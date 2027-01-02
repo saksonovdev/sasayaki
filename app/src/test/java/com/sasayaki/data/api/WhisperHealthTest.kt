@@ -1,4 +1,4 @@
-package com.sasayaki.ui.home
+package com.sasayaki.data.api
 
 import android.app.Application
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -13,7 +13,7 @@ import org.robolectric.annotation.Config
 
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [35], application = Application::class)
-class SpeechPanelTest {
+class WhisperHealthTest {
     @Test
     fun `successive health checks do not reuse an idle Whisper connection`() {
         val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
@@ -32,6 +32,34 @@ class SpeechPanelTest {
         } finally {
             server.stop(0)
         }
+    }
+
+    @Test
+    fun `only an unauthenticated GET is sent even on redirects and unsupported responses`() {
+        val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        val url = "http://127.0.0.1:${server.address.port}/health"
+        val requests = ConcurrentLinkedQueue<String>()
+        val replies = listOf(503 to "", 302 to "", 404 to "", 200 to "{}", 200 to "html", 200 to """{"status":"ok"}""")
+        server.createContext("/") { exchange ->
+            val auth = exchange.requestHeaders.getFirst("Authorization")
+            val bodySize = exchange.requestBody.use { it.readBytes().size }
+            val (code, response) = replies[requests.size]
+            requests.add("${exchange.requestMethod} ${exchange.requestURI} $auth $bodySize")
+            if (code == 302) exchange.responseHeaders.add("Location", "/v1/models")
+            val body = response.toByteArray()
+            exchange.sendResponseHeaders(code, body.size.toLong())
+            exchange.responseBody.use { it.write(body) }
+        }
+        server.start()
+        try {
+            assertEquals(Health.LOADING, probeHealth(url))
+            repeat(4) { assertEquals(Health.OFFLINE, probeHealth(url)) }
+            assertEquals(Health.ONLINE, probeHealth(url))
+            assertEquals(List(replies.size) { "GET /health null 0" }, requests.toList())
+        } finally {
+            server.stop(0)
+        }
+        assertEquals(Health.OFFLINE, probeHealth(url))
     }
 
     @Test
