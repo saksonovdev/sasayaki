@@ -81,6 +81,7 @@ object SettingsBackupCodec {
             vocabulary = prefs.vocabulary,
             preferences = BackupPreferences(
                 autoClipboard = prefs.autoClipboard,
+                returnToKeyboardAfterTyping = prefs.returnToKeyboardAfterTyping,
                 vibrateOnRecord = prefs.vibrateOnRecord,
                 pauseOtherAudio = prefs.pauseOtherAudio,
                 keepScreenOnWhileRecording = prefs.keepScreenOnWhileRecording,
@@ -216,6 +217,7 @@ object SettingsBackupCodec {
 
     private fun BackupPreferences.applyTo(current: UserPreferences): UserPreferences = current.copy(
         autoClipboard = autoClipboard ?: current.autoClipboard,
+        returnToKeyboardAfterTyping = returnToKeyboardAfterTyping ?: current.returnToKeyboardAfterTyping,
         vibrateOnRecord = vibrateOnRecord ?: current.vibrateOnRecord,
         pauseOtherAudio = pauseOtherAudio ?: current.pauseOtherAudio,
         keepScreenOnWhileRecording = keepScreenOnWhileRecording ?: current.keepScreenOnWhileRecording,

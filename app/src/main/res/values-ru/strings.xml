@@ -160,6 +160,7 @@
     <string name="voice_back_to_keyboard">Вернуться к клавиатуре</string>
     <string name="voice_error_microphone_permission">Сначала разрешите SasayakiRU доступ к микрофону.</string>
     <string name="voice_error_field_closed">Поле ввода закрылось до получения текста.</string>
+    <string name="voice_error_insertion_unconfirmed">Проверьте, появился ли текст.</string>
     <string name="onboarding_step_progress">Шаг %1$d из %2$d</string>
     <string name="onboarding_get_started">Начать</string>
     <string name="onboarding_set_up_later">Настроить позже</string>
@@ -369,6 +370,10 @@
     <string name="settings_keep_screen_on_summary">Во время диктовки экран не гаснет. На паузе он снова может выключиться.</string>
     <string name="settings_haptic_feedback">Виброотклик</string>
     <string name="settings_haptic_feedback_summary">Короткая вибрация в начале и конце записи</string>
+    <string name="settings_after_insertion">После вставки текста</string>
+    <string name="settings_return_to_keyboard">Возвращать клавиатуру</string>
+    <string name="settings_return_to_keyboard_on">Можно сразу печатать</string>
+    <string name="settings_return_to_keyboard_off">Панель остаётся открытой</string>
     <string name="settings_silence">Остановка при тишине</string>
     <string name="settings_silence_summary">Запись остановится, если молчать указанное время</string>
     <string name="settings_silence_seconds">%1$.1f с</string>

@@ -6,6 +6,7 @@ import android.content.res.Resources
 import android.inputmethodservice.InputMethodService
 import android.view.View
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputConnection
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,19 +31,19 @@ import com.sasayaki.service.isBankingPackage
 import com.sasayaki.service.isSensitiveInputType
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * VoiceInputService is a voice-only input method. Its auxiliary voice subtype is what keyboards
- * look for when their mic key hands off to voice input. It stays open after typing, so more can be
- * dictated, until the keyboard key hands back.
+ * look for when their mic key hands off to voice input. By default the panel stays open
+ * after insertion so another dictation can follow.
  */
 @AndroidEntryPoint
 class VoiceInputService : InputMethodService() {
@@ -88,6 +89,8 @@ class VoiceInputService : InputMethodService() {
             cacheDir = cacheDir,
             onRecordingChanged = ::buzz,
             onText = ::insert,
+            onCompletionHaptic = { hapticFeedback?.complete() },
+            onReturnToKeyboard = ::switchBack,
             getString = { resId -> strings.getString(resId) },
             describeError = { error -> describeConnectionError(error, strings) }
         )
@@ -130,14 +133,27 @@ class VoiceInputService : InputMethodService() {
     override fun onStartInputView(editorInfo: EditorInfo, restarting: Boolean) {
         super.onStartInputView(editorInfo, restarting)
         panelResources = dictationResources()
-        if (restarting) return
         val target = target(editorInfo)
-        if (canSwitchBack) session.start(target) else session.prepare(target)
+        // A restart can move focus between Compose fields with the same fieldId, or turn the
+        // current field into a password field. Drop the old dictation and wait for a tap.
+        if (restarting || !canSwitchBack) session.prepare(target) else session.start(target)
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
         session.cancel()
         super.onFinishInputView(finishingInput)
+    }
+
+    override fun onUpdateSelection(
+        oldSelStart: Int,
+        oldSelEnd: Int,
+        newSelStart: Int,
+        newSelEnd: Int,
+        candidatesStart: Int,
+        candidatesEnd: Int
+    ) {
+        super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
+        session.onSelectionChanged(oldSelStart, oldSelEnd, newSelStart, newSelEnd)
     }
 
     override fun onEvaluateFullscreenMode(): Boolean = false
@@ -162,15 +178,16 @@ class VoiceInputService : InputMethodService() {
         )
     }
 
-    private fun insert(text: String): Boolean {
-        val connection = currentInputConnection ?: return false
-        val before = connection.getTextBeforeCursor(CURSOR_CONTEXT_CHARS, 0)?.toString()
-        if (!connection.commitText(fitToCursor(before, text), 1)) return false
-        // The panel stays open so another dictation can follow; the buzz says this one landed.
-        scope.launch {
-            if (preferencesDataStore.preferences.first().vibrateOnRecord) hapticFeedback?.complete()
-        }
-        return true
+    private suspend fun insert(text: String): VoiceInputCommit? {
+        val connection = currentInputConnection ?: return null
+        val fitted = fitToCursor(connection.beforeCursor(CURSOR_CONTEXT_CHARS), text)
+        if (connection !== currentInputConnection || !connection.commitText(fitted, 1)) return null
+        return VoiceInputCommit(fitted) { length -> connection.beforeCursor(length) }
+    }
+
+    // Both reads can wait for an editor in another process. Keep the keyboard responsive to cancellation.
+    private suspend fun InputConnection.beforeCursor(length: Int) = withContext(Dispatchers.IO) {
+        getTextBeforeCursor(length, 0)?.toString()
     }
 
     private fun cancelAndSwitchBack() {
@@ -188,9 +205,5 @@ class VoiceInputService : InputMethodService() {
             if (!preferencesDataStore.preferences.first().vibrateOnRecord) return@launch
             if (recording) hapticFeedback?.recordStart() else hapticFeedback?.recordStop()
         }
-    }
-
-    private companion object {
-        const val CURSOR_CONTEXT_CHARS = 16
     }
 }

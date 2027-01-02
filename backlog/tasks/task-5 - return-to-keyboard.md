@@ -1,7 +1,7 @@
 ---
 id: TASK-5
 title: "Возврат обычной клавиатуры после вставки"
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2027-01-01 19:13'
 labels: [keyboard, settings]

@@ -23,6 +23,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -64,6 +65,7 @@ fun RecordingSettingsRoute(onBack: () -> Unit, viewModel: SettingsViewModel = hi
         onPauseOtherAudio = viewModel::setPauseOtherAudio,
         onKeepScreenOnWhileRecording = viewModel::setKeepScreenOnWhileRecording,
         onVibrateOnRecord = viewModel::setVibrateOnRecord,
+        onReturnToKeyboardAfterTyping = viewModel::setReturnToKeyboardAfterTyping,
         onBack = onBack
     )
 }
@@ -76,21 +78,24 @@ fun RecordingSettingsScreen(
     onPauseOtherAudio: (Boolean) -> Unit,
     onKeepScreenOnWhileRecording: (Boolean) -> Unit,
     onVibrateOnRecord: (Boolean) -> Unit,
+    onReturnToKeyboardAfterTyping: (Boolean) -> Unit,
     onBack: () -> Unit
 ) {
+    // At large font sizes leave the space next to the switches for whole words.
+    val showIcons = LocalDensity.current.fontScale <= 1.3f
     SettingsPage(title = stringResource(R.string.settings_recording), onBack = onBack) {
         if (!loaded) return@SettingsPage
         item(key = "listening") {
             SegmentedGroup(
                 title = stringResource(R.string.settings_listening),
                 items = listOf(
-                    { shapes -> SilenceItem(shapes, prefs.silenceThresholdMs, onSilenceThreshold) },
+                    { shapes -> SilenceItem(shapes, prefs.silenceThresholdMs, onSilenceThreshold, showIcons) },
                     { shapes ->
                         SwitchItem(
                             shapes = shapes,
                             headline = stringResource(R.string.settings_pause_other_audio),
                             supporting = stringResource(R.string.settings_pause_other_audio_summary),
-                            icon = SasayakiIcons.MusicOff,
+                            icon = SasayakiIcons.MusicOff.takeIf { showIcons },
                             checked = prefs.pauseOtherAudio,
                             onCheckedChange = onPauseOtherAudio
                         )
@@ -100,7 +105,7 @@ fun RecordingSettingsScreen(
                             shapes = shapes,
                             headline = stringResource(R.string.settings_keep_screen_on),
                             supporting = stringResource(R.string.settings_keep_screen_on_summary),
-                            icon = SasayakiIcons.Visibility,
+                            icon = SasayakiIcons.Visibility.takeIf { showIcons },
                             checked = prefs.keepScreenOnWhileRecording,
                             onCheckedChange = onKeepScreenOnWhileRecording
                         )
@@ -110,9 +115,29 @@ fun RecordingSettingsScreen(
                             shapes = shapes,
                             headline = stringResource(R.string.settings_haptic_feedback),
                             supporting = stringResource(R.string.settings_haptic_feedback_summary),
-                            icon = SasayakiIcons.Vibration,
+                            icon = SasayakiIcons.Vibration.takeIf { showIcons },
                             checked = prefs.vibrateOnRecord,
                             onCheckedChange = onVibrateOnRecord
+                        )
+                    }
+                )
+            )
+        }
+        item(key = "after_insert") {
+            val returnToKeyboard = prefs.returnToKeyboardAfterTyping
+            SegmentedGroup(
+                title = stringResource(R.string.settings_after_insertion),
+                items = listOf(
+                    { shapes ->
+                        SwitchItem(
+                            shapes = shapes,
+                            headline = stringResource(R.string.settings_return_to_keyboard),
+                            supporting = stringResource(
+                                if (returnToKeyboard) R.string.settings_return_to_keyboard_on else R.string.settings_return_to_keyboard_off
+                            ),
+                            icon = SasayakiIcons.Keyboard.takeIf { showIcons },
+                            checked = returnToKeyboard,
+                            onCheckedChange = onReturnToKeyboardAfterTyping
                         )
                     }
                 )
@@ -452,12 +477,12 @@ fun PermissionsRoute(onBack: () -> Unit) {
 }
 
 @Composable
-private fun SilenceItem(shapes: ListItemShapes, thresholdMs: Long, onChange: (Long) -> Unit) {
+private fun SilenceItem(shapes: ListItemShapes, thresholdMs: Long, onChange: (Long) -> Unit, showIcon: Boolean) {
     val state = rememberSliderState(value = thresholdMs / 1000f, steps = 8, trackRange = 0.5f..5f)
     SegmentedListItem(
         shapes = shapes,
         colors = segmentedItemColors(),
-        leadingContent = { ItemIcon(SasayakiIcons.Timer) },
+        leadingContent = SasayakiIcons.Timer.takeIf { showIcon }?.let { { ItemIcon(it) } },
         trailingContent = {
             Text(stringResource(R.string.settings_silence_seconds, state.value), style = MaterialTheme.typography.labelLarge)
         },

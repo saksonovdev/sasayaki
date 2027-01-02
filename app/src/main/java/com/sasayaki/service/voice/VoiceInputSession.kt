@@ -20,16 +20,32 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+
+internal const val CURSOR_CONTEXT_CHARS = 16
 
 data class VoiceInputTarget(val appContext: AppContext?, val sensitive: Boolean, val micAllowed: Boolean, val incognito: Boolean)
+
+/** A command sent to one editor. A remote commitText can succeed even when that editor refuses the text. */
+class VoiceInputCommit(private val text: String, private val beforeCursor: suspend (Int) -> String?) {
+    suspend fun matches(cursorMovement: Int): Boolean {
+        if (cursorMovement != text.length) return false
+        // The editor can move over existing text. Check a short suffix of what we sent on the same connection.
+        val ending = text.takeLast(CURSOR_CONTEXT_CHARS)
+        return beforeCursor(ending.length) == ending
+    }
+}
 
 /**
  * VoiceInputSession records one dictation for the voice-input keyboard, using the same
@@ -44,8 +60,9 @@ class VoiceInputSession(
     private val pickProfile: suspend (packageName: String?, profileId: Long) -> Profile,
     private val cacheDir: File,
     private val onRecordingChanged: (recording: Boolean) -> Unit,
-    // onText reports whether the text reached the field.
-    private val onText: (String) -> Boolean,
+    private val onText: suspend (String) -> VoiceInputCommit?,
+    private val onCompletionHaptic: () -> Unit,
+    private val onReturnToKeyboard: () -> Unit,
     private val getString: (resId: Int) -> String,
     private val describeError: (Throwable) -> String,
     private val waveformBars: Int = WAVEFORM_BARS,
@@ -58,6 +75,8 @@ class VoiceInputSession(
     private val _levels = MutableStateFlow<List<Float>>(emptyList())
     val levels: StateFlow<List<Float>> = _levels.asStateFlow()
 
+    // No replay: a cursor move before this commit cannot confirm it.
+    private val cursorChanges = MutableSharedFlow<Int>(extraBufferCapacity = 1)
     private var target: VoiceInputTarget? = null
     private var recorder: AudioRecorder? = null
     private var pcm: File? = null
@@ -76,8 +95,14 @@ class VoiceInputSession(
         if (prepare(target)) record(target)
     }
 
+    fun onSelectionChanged(oldStart: Int, oldEnd: Int, newStart: Int, newEnd: Int) {
+        val start = minOf(oldStart, oldEnd)
+        cursorChanges.tryEmit(if (start >= 0 && newStart == newEnd) newStart - start else 0)
+    }
+
     /** prepare waits for a tap instead of recording, and reports whether recording may start. */
     fun prepare(target: VoiceInputTarget): Boolean {
+        if (phase is BubblePhase.Processing || phase is BubblePhase.Recording) cancel()
         this.target = target
         when {
             target.sensitive -> fail(getString(R.string.dictation_error_sensitive_field))
@@ -110,6 +135,7 @@ class VoiceInputSession(
                     onPostProcessing = ::showCleaningUp,
                     incognito = target?.incognito == true
                 )
+                currentCoroutineContext().ensureActive()
                 when (outcome) {
                     ProcessedRecording.Empty -> setPhase(BubblePhase.Idle)
                     ProcessedRecording.NoSpeech -> setPhase(BubblePhase.NoSpeech)
@@ -118,12 +144,13 @@ class VoiceInputSession(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                currentCoroutineContext().ensureActive()
                 Log.e(TAG, "Voice input failed", e)
                 fail(describeError(e))
-            } finally {
-                recordedPcm.delete()
             }
         }
+        // A field restart can cancel the job before its body (and any finally block) runs.
+        processingJob?.invokeOnCompletion { deleteAfterRecording(recordedPcm, job) }
     }
 
     /** cancel drops whatever is in progress and leaves the field untouched. */
@@ -133,7 +160,7 @@ class VoiceInputSession(
         if (phase is BubblePhase.Recording) {
             stopRecorder()
             recordingJob?.cancel()
-            pcm?.delete()
+            pcm?.let { deleteAfterRecording(it, recordingJob) }
         }
         setPhase(BubblePhase.Idle)
     }
@@ -162,8 +189,9 @@ class VoiceInputSession(
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
+                        currentCoroutineContext().ensureActive()
                         Log.e(TAG, "Voice input retry failed", e)
-                        fail(describeError(e), entryId)
+                        fail(describeError(e), retryEntryId)
                     }
                 }
             }
@@ -249,17 +277,42 @@ class VoiceInputSession(
         onRecordingChanged(false)
     }
 
-    private fun deliver(result: Result<String>) {
-        result.onSuccess { text ->
-            when {
-                text.isBlank() -> setPhase(BubblePhase.Idle)
-                onText(text) -> _state.update { it.copy(phase = BubblePhase.Idle, justInserted = true) }
-                else -> fail(getString(R.string.voice_error_field_closed))
-            }
-        }.onFailure { error ->
+    private fun deleteAfterRecording(file: File, job: Job?) {
+        // A recorder still starting up could open the file after cancellation.
+        if (job == null) file.delete() else job.invokeOnCompletion { file.delete() }
+    }
+
+    private suspend fun deliver(result: Result<String>) {
+        currentCoroutineContext().ensureActive()
+        val text = result.getOrElse { error ->
             val failure = error as? DictationFailure
-            fail(describeError(failure?.cause ?: error), failure?.retryEntryId)
+            return fail(describeError(failure?.cause ?: error), failure?.retryEntryId)
         }
+        // Recognition succeeded. A later editor error must never offer to send this recording again.
+        retryEntryId = null
+        if (text.isBlank()) return setPhase(BubblePhase.Idle)
+
+        val prefs = preferences.first()
+        currentCoroutineContext().ensureActive()
+        val sent = onText(text)
+        currentCoroutineContext().ensureActive()
+        if (sent == null) return fail(getString(R.string.voice_error_field_closed))
+        if (prefs.returnToKeyboardAfterTyping && !confirmed(sent)) {
+            return fail(getString(R.string.voice_error_insertion_unconfirmed))
+        }
+        _state.update { it.copy(phase = BubblePhase.Idle, justInserted = true) }
+        if (prefs.vibrateOnRecord) onCompletionHaptic()
+        if (prefs.returnToKeyboardAfterTyping) onReturnToKeyboard()
+    }
+
+    private suspend fun confirmed(sent: VoiceInputCommit): Boolean = try {
+        withTimeoutOrNull(CURSOR_UPDATE_TIMEOUT_MS) { sent.matches(cursorChanges.first()) } == true
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: RuntimeException) {
+        // The editor can disconnect while we check the insertion.
+        currentCoroutineContext().ensureActive()
+        false
     }
 
     private fun fail(message: String, entryId: Long? = null) {
@@ -286,6 +339,7 @@ class VoiceInputSession(
 
     private companion object {
         const val TAG = "VoiceInputSession"
+        const val CURSOR_UPDATE_TIMEOUT_MS = 1000L
         const val SILENCE_GRACE_MS = 1000L
         const val TICK_MS = 100L
     }
