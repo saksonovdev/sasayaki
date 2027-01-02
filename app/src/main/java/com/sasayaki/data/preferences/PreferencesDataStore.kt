@@ -42,6 +42,7 @@ class PreferencesDataStore @Inject constructor(
         val LLM_MODEL = stringPreferencesKey("llm_model")
         val LLM_ENABLED = booleanPreferencesKey("llm_enabled")
         val AUTO_CLIPBOARD = booleanPreferencesKey("auto_clipboard")
+        val RETURN_TO_KEYBOARD_AFTER_TYPING = booleanPreferencesKey("return_to_keyboard_after_typing")
         val VIBRATE_ON_RECORD = booleanPreferencesKey("vibrate_on_record")
         val PAUSE_OTHER_AUDIO = booleanPreferencesKey("pause_other_audio")
         val KEEP_SCREEN_ON_WHILE_RECORDING = booleanPreferencesKey("keep_screen_on_while_recording")
@@ -79,6 +80,7 @@ class PreferencesDataStore @Inject constructor(
         .map { prefs ->
             UserPreferences(
                 autoClipboard = prefs[Keys.AUTO_CLIPBOARD] ?: true,
+                returnToKeyboardAfterTyping = prefs[Keys.RETURN_TO_KEYBOARD_AFTER_TYPING] ?: false,
                 vibrateOnRecord = prefs[Keys.VIBRATE_ON_RECORD] ?: true,
                 pauseOtherAudio = prefs[Keys.PAUSE_OTHER_AUDIO] ?: false,
                 keepScreenOnWhileRecording = prefs[Keys.KEEP_SCREEN_ON_WHILE_RECORDING] ?: true,
@@ -133,6 +135,8 @@ class PreferencesDataStore @Inject constructor(
     }
 
     suspend fun setAutoClipboard(enabled: Boolean) = set(Keys.AUTO_CLIPBOARD, enabled)
+
+    suspend fun setReturnToKeyboardAfterTyping(enabled: Boolean) = set(Keys.RETURN_TO_KEYBOARD_AFTER_TYPING, enabled)
 
     suspend fun setVibrateOnRecord(enabled: Boolean) = set(Keys.VIBRATE_ON_RECORD, enabled)
 
@@ -212,6 +216,7 @@ class PreferencesDataStore @Inject constructor(
     suspend fun restore(preferences: UserPreferences) {
         context.dataStore.edit { prefs ->
             prefs[Keys.AUTO_CLIPBOARD] = preferences.autoClipboard
+            prefs[Keys.RETURN_TO_KEYBOARD_AFTER_TYPING] = preferences.returnToKeyboardAfterTyping
             prefs[Keys.VIBRATE_ON_RECORD] = preferences.vibrateOnRecord
             prefs[Keys.PAUSE_OTHER_AUDIO] = preferences.pauseOtherAudio
             prefs[Keys.KEEP_SCREEN_ON_WHILE_RECORDING] = preferences.keepScreenOnWhileRecording

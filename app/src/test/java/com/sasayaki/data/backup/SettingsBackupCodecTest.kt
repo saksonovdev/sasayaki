@@ -51,6 +51,7 @@ class SettingsBackupCodecTest {
     )
     private val preferences = UserPreferences(
         autoClipboard = false,
+        returnToKeyboardAfterTyping = true,
         silenceThresholdMs = 3500,
         historyRetentionLimit = 1000,
         themeMode = ThemeMode.DARK,
@@ -97,6 +98,26 @@ class SettingsBackupCodecTest {
         val decoded = decode(minimalFile(), current)
 
         assertEquals(current.copy(appProfiles = emptyMap()), decoded.preferences)
+    }
+
+    @Test
+    fun `an older file without the keyboard setting keeps the default or the local choice`() {
+        val old = minimalFile(""", "preferences": {"vibrateOnRecord": false}""")
+
+        assertFalse(decode(old).preferences.returnToKeyboardAfterTyping)
+        assertTrue(decode(old, preferences).preferences.returnToKeyboardAfterTyping)
+        assertFalse(decode(old, preferences).preferences.vibrateOnRecord)
+    }
+
+    @Test
+    fun `an explicit keyboard setting overrides the receiving device in both directions`() {
+        for (enabled in listOf(false, true)) {
+            val saved = preferences.copy(returnToKeyboardAfterTyping = enabled)
+            val json = SettingsBackupCodec.encode(snapshot.copy(preferences = saved))
+            val current = preferences.copy(returnToKeyboardAfterTyping = !enabled)
+
+            assertEquals(enabled, decode(json, current).preferences.returnToKeyboardAfterTyping)
+        }
     }
 
     @Test

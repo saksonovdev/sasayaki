@@ -55,6 +55,7 @@ internal class BackupProfile(
 
 internal class BackupPreferences(
     val autoClipboard: Boolean? = null,
+    val returnToKeyboardAfterTyping: Boolean? = null,
     val vibrateOnRecord: Boolean? = null,
     val pauseOtherAudio: Boolean? = null,
     val keepScreenOnWhileRecording: Boolean? = null,

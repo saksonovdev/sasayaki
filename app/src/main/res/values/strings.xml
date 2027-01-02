@@ -164,6 +164,7 @@
     <string name="voice_back_to_keyboard">Back to keyboard</string>
     <string name="voice_error_microphone_permission">Allow microphone access in SasayakiRU first.</string>
     <string name="voice_error_field_closed">The text field closed before the text arrived.</string>
+    <string name="voice_error_insertion_unconfirmed">Check if the text was inserted.</string>
 
     <!-- Onboarding and profiles -->
     <string name="onboarding_step_progress">Step %1$d of %2$d</string>
@@ -386,6 +387,10 @@
     <string name="settings_keep_screen_on_summary">The screen stays on while you dictate, and can turn off again when you pause</string>
     <string name="settings_haptic_feedback">Haptic feedback</string>
     <string name="settings_haptic_feedback_summary">A short buzz when recording starts and stops</string>
+    <string name="settings_after_insertion">After inserting text</string>
+    <string name="settings_return_to_keyboard">Return to keyboard</string>
+    <string name="settings_return_to_keyboard_on">Continue typing right away</string>
+    <string name="settings_return_to_keyboard_off">The voice panel stays open</string>
     <string name="settings_silence">Stop after silence</string>
     <string name="settings_silence_summary">Recording stops after this much quiet</string>
     <string name="settings_silence_seconds">%1$.1f s</string>

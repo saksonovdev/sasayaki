@@ -93,12 +93,13 @@ class SettingsScreenshotTest {
 
     @Test
     fun recording() = compose.screenshot("settings_recording_light") {
-        RecordingSettingsScreen(true, UserPreferences(), {}, {}, {}, {}, {})
+        RecordingSettingsScreen(true, UserPreferences(), {}, {}, {}, {}, {}, {})
     }
 
     @Test
     fun recordingDark() = compose.screenshot("settings_recording_dark", dark = true) {
-        RecordingSettingsScreen(true, UserPreferences(keepScreenOnWhileRecording = false), {}, {}, {}, {}, {})
+        val prefs = UserPreferences(keepScreenOnWhileRecording = false, returnToKeyboardAfterTyping = true)
+        RecordingSettingsScreen(true, prefs, {}, {}, {}, {}, {}, {})
     }
 
     @Test

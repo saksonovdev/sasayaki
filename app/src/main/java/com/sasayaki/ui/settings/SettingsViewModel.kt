@@ -63,6 +63,8 @@ class SettingsViewModel @Inject constructor(
 
     fun setVibrateOnRecord(enabled: Boolean) = persist { preferencesDataStore.setVibrateOnRecord(enabled) }
 
+    fun setReturnToKeyboardAfterTyping(enabled: Boolean) = persist { preferencesDataStore.setReturnToKeyboardAfterTyping(enabled) }
+
     fun setAutoClipboard(enabled: Boolean) = persist { preferencesDataStore.setAutoClipboard(enabled) }
 
     fun setStartOnBoot(enabled: Boolean) = persist { preferencesDataStore.setStartOnBoot(enabled) }
