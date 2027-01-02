@@ -6,6 +6,7 @@ import android.content.res.Resources
 import android.inputmethodservice.InputMethodService
 import android.view.View
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputConnection
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,12 +31,14 @@ import com.sasayaki.service.isBankingPackage
 import com.sasayaki.service.isSensitiveInputType
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * VoiceInputService is a voice-only input method. Its auxiliary voice subtype is what keyboards
@@ -175,11 +178,16 @@ class VoiceInputService : InputMethodService() {
         )
     }
 
-    private fun insert(text: String): Int? {
+    private suspend fun insert(text: String): VoiceInputCommit? {
         val connection = currentInputConnection ?: return null
-        val before = connection.getTextBeforeCursor(CURSOR_CONTEXT_CHARS, 0)?.toString()
-        val fitted = fitToCursor(before, text)
-        return if (connection.commitText(fitted, 1)) fitted.length else null
+        val fitted = fitToCursor(connection.beforeCursor(CURSOR_CONTEXT_CHARS), text)
+        if (connection !== currentInputConnection || !connection.commitText(fitted, 1)) return null
+        return VoiceInputCommit(fitted) { length -> connection.beforeCursor(length) }
+    }
+
+    // Both reads can wait for an editor in another process. Keep the keyboard responsive to cancellation.
+    private suspend fun InputConnection.beforeCursor(length: Int) = withContext(Dispatchers.IO) {
+        getTextBeforeCursor(length, 0)?.toString()
     }
 
     private fun cancelAndSwitchBack() {
@@ -197,9 +205,5 @@ class VoiceInputService : InputMethodService() {
             if (!preferencesDataStore.preferences.first().vibrateOnRecord) return@launch
             if (recording) hapticFeedback?.recordStart() else hapticFeedback?.recordStop()
         }
-    }
-
-    private companion object {
-        const val CURSOR_CONTEXT_CHARS = 16
     }
 }

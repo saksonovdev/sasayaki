@@ -13,6 +13,7 @@ import java.io.File
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -42,7 +43,9 @@ class VoiceInputSessionTest {
     private val events = mutableListOf<String>()
     private val retried = mutableListOf<Long>()
     private val sent = CompletableDeferred<Unit>()
-    private var commit: (String) -> Int? = { it.length }
+    private var commit: (String) -> String? = { it }
+    private var editor = ""
+    private var beforeCursor: suspend (Int) -> String? = { editor.takeLast(it) }
     private var reportSelection = true
     private var outcome: ProcessedRecording = ProcessedRecording.Transcribed(Result.success("Яблоки."))
     private var retryResult: suspend () -> Result<String> = { Result.success("Ещё одна фраза.") }
@@ -78,11 +81,13 @@ class VoiceInputSessionTest {
             onText = { text ->
                 events += "commit: $text"
                 sent.complete(Unit)
-                val length = commit(text)
-                if (reportSelection && length != null) {
-                    backgroundScope.launch { session.onSelectionChanged(0, 0, length, length) }
+                commit(text)?.let { inserted ->
+                    val start = editor.length
+                    editor += inserted
+                    val end = editor.length
+                    if (reportSelection) backgroundScope.launch { session.onSelectionChanged(start, start, end, end) }
+                    VoiceInputCommit(inserted, beforeCursor)
                 }
-                length
             },
             onCompletionHaptic = { events += "buzz" },
             onReturnToKeyboard = { events += "switch" },
@@ -103,6 +108,7 @@ class VoiceInputSessionTest {
     @Test
     fun `the default leaves the panel ready for a second phrase`() = runTest {
         reportSelection = false
+        beforeCursor = { error("Disabled return must not read the field again") }
         val session = session()
         session.dictate()
         assertTrue(session.state.value.justInserted)
@@ -199,7 +205,7 @@ class VoiceInputSessionTest {
     @Test
     fun `replacing a reversed selection confirms the fitted length exactly once`() = runTest {
         reportSelection = false
-        commit = { " $it".length }
+        commit = { " $it" }
         val session = session(flowOf(enabled))
         session.start(target)
         session.stop()
@@ -214,8 +220,93 @@ class VoiceInputSessionTest {
     }
 
     @Test
+    fun `a matching cursor move over existing text cannot confirm a refused insertion`() = runTest {
+        beforeCursor = { "Пример." }
+        val session = session(flowOf(enabled))
+        session.dictate()
+
+        assertEquals(BubblePhase.Failed("string ${R.string.voice_error_insertion_unconfirmed}", false), session.state.value.phase)
+        assertEquals(listOf("commit: Яблоки."), events)
+    }
+
+    @Test
+    fun `confirmation reads at most the last sixteen UTF-16 units sent`() = runTest {
+        for (text in listOf("Да.", "В саду растут зелёные яблоки. 🍏")) {
+            outcome = ProcessedRecording.Transcribed(Result.success(text))
+            beforeCursor = { count ->
+                assertEquals(minOf(16, text.length), count)
+                editor.takeLast(count)
+            }
+            val session = session(flowOf(enabled))
+            session.dictate()
+            assertTrue(session.state.value.justInserted)
+        }
+    }
+
+    @Test
+    fun `a slow editor cannot trigger a late return after the cursor moved`() = runTest {
+        beforeCursor = { count ->
+            delay(1100L)
+            editor.takeLast(count)
+        }
+        val session = session(flowOf(enabled))
+        session.dictate()
+
+        assertEquals(BubblePhase.Failed("string ${R.string.voice_error_insertion_unconfirmed}", false), session.state.value.phase)
+        assertEquals(listOf("commit: Яблоки."), events)
+    }
+
+    @Test
+    fun `a late confirmation cannot switch keyboards in another field`() = runTest {
+        changeFieldDuringConfirmation { it.complete(editor) }
+    }
+
+    @Test
+    fun `a disconnected editor cannot overwrite the warning for the new field`() = runTest {
+        changeFieldDuringConfirmation { it.completeExceptionally(IllegalStateException("Editor disconnected")) }
+    }
+
+    private suspend fun TestScope.changeFieldDuringConfirmation(finish: (CompletableDeferred<String>) -> Unit) {
+        val reading = CompletableDeferred<Unit>()
+        val answer = CompletableDeferred<String>()
+        beforeCursor = {
+            reading.complete(Unit)
+            withContext(NonCancellable) { answer.await() }
+        }
+        val session = session(flowOf(enabled))
+        session.start(target)
+        session.stop()
+        reading.await()
+        session.prepare(target.copy(sensitive = true))
+        finish(answer)
+        runCurrent()
+
+        assertEquals(BubblePhase.Failed("string ${R.string.dictation_error_sensitive_field}", false), session.state.value.phase)
+        assertEquals(listOf("commit: Яблоки."), events)
+    }
+
+    @Test
+    fun `if an editor throws after a successful retry the saved audio cannot be resent`() = runTest {
+        outcome = ProcessedRecording.Transcribed(Result.failure(DictationFailure(Exception("offline"), 7)))
+        beforeCursor = { throw IllegalStateException("Editor disconnected") }
+        val session = session(flowOf(enabled))
+        session.dictate()
+        session.retry()
+        runCurrent()
+
+        assertEquals(BubblePhase.Failed("string ${R.string.voice_error_insertion_unconfirmed}", false), session.state.value.phase)
+        assertEquals(listOf("commit: Ещё одна фраза."), events)
+        session.retry()
+        runCurrent()
+        assertEquals(listOf(7L), retried)
+        assertTrue(session.state.value.phase is BubblePhase.Recording)
+        session.cancel()
+    }
+
+    @Test
     fun `a different cursor move cannot trigger a delayed return`() = runTest {
         reportSelection = false
+        beforeCursor = { throw AssertionError("Unexpected cursor movement must skip the text check") }
         val session = session(flowOf(enabled))
         session.start(target)
         session.stop()

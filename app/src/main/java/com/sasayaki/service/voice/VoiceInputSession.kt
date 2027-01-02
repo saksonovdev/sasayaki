@@ -33,7 +33,19 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
+internal const val CURSOR_CONTEXT_CHARS = 16
+
 data class VoiceInputTarget(val appContext: AppContext?, val sensitive: Boolean, val micAllowed: Boolean, val incognito: Boolean)
+
+/** A command sent to one editor. A remote commitText can succeed even when that editor refuses the text. */
+class VoiceInputCommit(private val text: String, private val beforeCursor: suspend (Int) -> String?) {
+    suspend fun matches(cursorMovement: Int): Boolean {
+        if (cursorMovement != text.length) return false
+        // The editor can move over existing text. Check a short suffix of what we sent on the same connection.
+        val ending = text.takeLast(CURSOR_CONTEXT_CHARS)
+        return beforeCursor(ending.length) == ending
+    }
+}
 
 /**
  * VoiceInputSession records one dictation for the voice-input keyboard, using the same
@@ -48,8 +60,7 @@ class VoiceInputSession(
     private val pickProfile: suspend (packageName: String?, profileId: Long) -> Profile,
     private val cacheDir: File,
     private val onRecordingChanged: (recording: Boolean) -> Unit,
-    // Number of UTF-16 units sent to the editor after fitting the text to the cursor, or null on failure.
-    private val onText: (String) -> Int?,
+    private val onText: suspend (String) -> VoiceInputCommit?,
     private val onCompletionHaptic: () -> Unit,
     private val onReturnToKeyboard: () -> Unit,
     private val getString: (resId: Int) -> String,
@@ -180,7 +191,7 @@ class VoiceInputSession(
                     } catch (e: Exception) {
                         currentCoroutineContext().ensureActive()
                         Log.e(TAG, "Voice input retry failed", e)
-                        fail(describeError(e), entryId)
+                        fail(describeError(e), retryEntryId)
                     }
                 }
             }
@@ -277,20 +288,31 @@ class VoiceInputSession(
             val failure = error as? DictationFailure
             return fail(describeError(failure?.cause ?: error), failure?.retryEntryId)
         }
+        // Recognition succeeded. A later editor error must never offer to send this recording again.
+        retryEntryId = null
         if (text.isBlank()) return setPhase(BubblePhase.Idle)
 
         val prefs = preferences.first()
         currentCoroutineContext().ensureActive()
-        val sent = onText(text) ?: return fail(getString(R.string.voice_error_field_closed))
-        if (prefs.returnToKeyboardAfterTyping) {
-            // A remote commitText can succeed even when the editor rejects the text. Wait for
-            // the editor's cursor update in this same job so changing fields cancels the return.
-            val inserted = withTimeoutOrNull(CURSOR_UPDATE_TIMEOUT_MS) { cursorChanges.first() }
-            if (inserted != sent) return fail(getString(R.string.voice_error_insertion_unconfirmed))
+        val sent = onText(text)
+        currentCoroutineContext().ensureActive()
+        if (sent == null) return fail(getString(R.string.voice_error_field_closed))
+        if (prefs.returnToKeyboardAfterTyping && !confirmed(sent)) {
+            return fail(getString(R.string.voice_error_insertion_unconfirmed))
         }
         _state.update { it.copy(phase = BubblePhase.Idle, justInserted = true) }
         if (prefs.vibrateOnRecord) onCompletionHaptic()
         if (prefs.returnToKeyboardAfterTyping) onReturnToKeyboard()
+    }
+
+    private suspend fun confirmed(sent: VoiceInputCommit): Boolean = try {
+        withTimeoutOrNull(CURSOR_UPDATE_TIMEOUT_MS) { sent.matches(cursorChanges.first()) } == true
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: RuntimeException) {
+        // The editor can disconnect while we check the insertion.
+        currentCoroutineContext().ensureActive()
+        false
     }
 
     private fun fail(message: String, entryId: Long? = null) {
