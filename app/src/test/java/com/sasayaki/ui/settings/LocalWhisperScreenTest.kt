@@ -17,6 +17,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sasayaki.data.api.Health
+import com.sasayaki.data.db.entity.ProfileEntity
 import com.sasayaki.data.repository.LocalWhisperPlan
 import com.sasayaki.domain.provider.LocalWhisper
 import com.sasayaki.ui.onboarding.DictationMethod
@@ -40,7 +41,7 @@ class LocalWhisperScreenTest {
     @get:Rule
     val compose = createComposeRule()
 
-    private val plan = LocalWhisperPlan(1, "Заметки", 100, LocalWhisper.NAME, null, conflict = false)
+    private val plan = LocalWhisperPlan(ProfileEntity(1, "Заметки"), null, LocalWhisper.NAME, conflict = false)
     private var confirmed: LocalWhisperPlan? = null
     private var state by mutableStateOf(ProviderEditorUiState(loaded = true))
     private var form by mutableStateOf(ProviderForm("", "", "", null, null))

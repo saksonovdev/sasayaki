@@ -113,6 +113,47 @@ class LocalWhisperSetupTest {
     }
 
     @Test
+    fun `match the address the client actually uses and ignore unrelated invalid legacy addresses`() = runBlocking {
+        val existing = local.copy(baseUrl = "HTTP://127.0.0.1:18765/v1/")
+        db.providerDao().insert(local.copy(id = 3, baseUrl = "invalid"))
+        db.providerDao().insert(existing)
+        val plan = checkNotNull(setup())
+        assertEquals(existing.id, plan.existingProviderId)
+        assertNull(setup(plan))
+        assertEquals(3, db.providerDao().count())
+        assertEquals(existing, db.providerDao().getById(existing.id))
+    }
+
+    @Test
+    fun `detaching the previous provider without changing the profile timestamp invalidates the review`() = runBlocking {
+        db.providerDao().insert(local)
+        val original = checkNotNull(setup())
+        db.providerDao().delete(remote.id)
+        val detached = checkNotNull(db.profileDao().getActiveProfile())
+        assertEquals(active.updatedAt, detached.updatedAt)
+        assertNull(detached.speechProviderId)
+        val updated = checkNotNull(setup(original))
+        assertEquals(original.existingProviderId, updated.existingProviderId)
+        assertEquals(detached, db.profileDao().getActiveProfile())
+        assertNull(setup(updated))
+        assertEquals(local.id, db.profileDao().getActiveProfile()?.speechProviderId)
+        assertNull(db.profileDao().getActiveProfile()?.cleanupProviderId)
+    }
+
+    @Test
+    fun `an edited provider still needs a new review if its new address is equivalent`() = runBlocking {
+        db.providerDao().insert(local)
+        val original = checkNotNull(setup())
+        val edited = local.copy(baseUrl = "${LocalWhisper.URL}/v1")
+        db.providerDao().update(edited)
+        val updated = checkNotNull(setup(original))
+        assertEquals(original.existingProviderId, updated.existingProviderId)
+        assertEquals(active, db.profileDao().getActiveProfile())
+        assertNull(setup(updated))
+        assertEquals(edited, db.providerDao().getById(edited.id))
+    }
+
+    @Test
     fun `prefer the selected compatible provider and review its replacement even when names match`() = runBlocking {
         val selected = local.copy(id = 3)
         db.providerDao().insert(local)
